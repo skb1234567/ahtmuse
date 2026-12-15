@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  ALHARBI TRAVEL ERP V2 - Blogger Frontend (single self-contained file, no build step, no CDN)
+  ALHARBI TRAVEL ERP V3 - Blogger Frontend (single self-contained file, no build step, no CDN)
   HOW TO USE IN BLOGGER:
     1. Blogger dashboard > Pages > New page (or Layout > HTML/JavaScript gadget).
     2. Switch the editor to "HTML view" (NOT Compose view) and paste this whole file.
@@ -141,6 +141,22 @@ img,svg{max-width:100%}
 .permgrid{display:flex;flex-wrap:wrap;gap:8px 16px}
 .permitem{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--text)}
 .permitem input{width:auto}
+.row-due{background:var(--warnbg)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+.prewrap{white-space:pre-wrap;word-break:break-word;font:inherit;margin:10px 0 0}
+.poster{background:#faf6ec;color:#1c2b24;border:6px solid #064e3b;outline:3px solid #c9a227;outline-offset:-16px;border-radius:10px;padding:34px 22px 0;text-align:center;max-width:520px;margin:0 auto;overflow:hidden}
+.poster-company{font-size:2em;font-weight:800;color:#064e3b;letter-spacing:.03em}
+.poster-sub{color:#5f7267;font-weight:600;margin-top:4px}
+.poster-rule{height:5px;background:#c9a227;width:180px;margin:16px auto}
+.poster-service{color:#047857;font-weight:800;letter-spacing:.08em}
+.poster-title{font-size:1.7em;font-weight:800;color:#064e3b;margin:10px 0}
+.poster-route{font-size:1.3em;font-weight:700}
+.poster-meta{color:#5f7267;font-weight:600;margin-top:6px}
+.poster-old{color:#8a6108;font-size:1.15em;text-decoration:line-through;margin-top:14px}
+.poster-price{font-size:2.6em;font-weight:800;color:#064e3b;line-height:1.15}
+.poster-details{margin-top:10px}
+.poster-valid{color:#8a6108;font-weight:700;margin-top:10px}
+.poster-foot{background:#064e3b;color:#fff;font-weight:800;padding:14px 10px;margin:22px -22px 0}
 @media print{
   @page{size:A4;margin:12mm}
   body{background:#fff}
@@ -210,7 +226,7 @@ img,svg{max-width:100%}
    Demo mode is NOT secure and must not be used for real bookings.
    ===================================================================== */
 const CONFIG = {
-  API_URL: "https://script.google.com/macros/s/AKfycbwgbMdMay9m-Rx0cJfs6Gvigy7WWZqaXQQusI8PqkN7SR_8_qYatABfu2I3XkdBV_56-w/exec",
+  API_URL: "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE",
   COMPANY: "ALHARBI TRAVEL",
   MOBILE: "0596665234",
   OFFICE: "Jeddah",
@@ -2585,9 +2601,9 @@ function asArray(data, keys){
 }
 function statusBadge(s){
   var v = String(s || "").toUpperCase(), cls = "badge";
-  if(["CONFIRMED","PAID","ACTIVE","REFUNDED","TRAVELLED","COMPLETED"].indexOf(v) >= 0) cls += " ok";
-  else if(["PENDING","PARTIAL","PARTIAL REFUND","PARTIALLY PAID"].indexOf(v) >= 0) cls += " warn";
-  else if(["CANCELLED","INACTIVE","DEACTIVATED"].indexOf(v) >= 0) cls += " bad";
+  if(["CONFIRMED","PAID","ACTIVE","REFUNDED","TRAVELLED","COMPLETED","PRESENT","CONVERTED","BOOKED","DONE"].indexOf(v) >= 0) cls += " ok";
+  else if(["PENDING","PARTIAL","PARTIAL REFUND","PARTIALLY PAID","NEW","LEAVE","HALF_DAY","CONTACTED","QUOTED","INTERESTED"].indexOf(v) >= 0) cls += " warn";
+  else if(["CANCELLED","INACTIVE","DEACTIVATED","ABSENT","LOST"].indexOf(v) >= 0) cls += " bad";
   return '<span class="' + cls + '">' + escapeHtml(s || "-") + "</span>";
 }
 
@@ -2683,9 +2699,9 @@ function seedDemo(){
   ].map(function(s){ return { SupplierID:s[0], SupplierName:s[1], SheetName:s[2], Contact:s[3], Status:"ACTIVE", CreatedAt:todayISO(-90), PaymentTermsDays:7 }; });
 
   var users = [
-    { UserID:"U1", FullName:"Admin (Demo)", Mobile:"0596665234", Username:"admin", Password:"admin123", Role:"SUPER_ADMIN", Branch:"Jeddah", Status:"ACTIVE", CreatedAt:todayISO(-90), CommissionPercent:0, PermissionsJSON:"" },
-    { UserID:"U2", FullName:"Demo Agent", Mobile:"0501111111", Username:"agent", Password:"agent123", Role:"AGENT", Branch:"Jeddah", Status:"ACTIVE", CreatedAt:todayISO(-60), CommissionPercent:10, PermissionsJSON:"" },
-    { UserID:"U3", FullName:"Sara Khan (Demo)", Mobile:"0502222222", Username:"sara", Password:"sara123", Role:"AGENT", Branch:"Jeddah", Status:"ACTIVE", CreatedAt:todayISO(-45), CommissionPercent:5, PermissionsJSON:JSON.stringify(["dashboard","booking","search","invoice","payments","modules","wallet"]) }
+    { UserID:"U1", FullName:"Admin (Demo)", Mobile:"0596665234", Username:"admin", Password:"admin123", Role:"SUPER_ADMIN", Branch:"Jeddah", Status:"ACTIVE", CreatedAt:todayISO(-90), CommissionPercent:0, BasicSalary:5000, PermissionsJSON:"" },
+    { UserID:"U2", FullName:"Demo Agent", Mobile:"0501111111", Username:"agent", Password:"agent123", Role:"AGENT", Branch:"Jeddah", Status:"ACTIVE", CreatedAt:todayISO(-60), CommissionPercent:10, BasicSalary:2500, PermissionsJSON:"" },
+    { UserID:"U3", FullName:"Sara Khan (Demo)", Mobile:"0502222222", Username:"sara", Password:"sara123", Role:"AGENT", Branch:"Jeddah", Status:"ACTIVE", CreatedAt:todayISO(-45), CommissionPercent:5, BasicSalary:2200, PermissionsJSON:JSON.stringify(["dashboard","booking","search","invoice","payments","modules","wallet"]) }
   ];
   /* [daysAgo, agentIdx, passenger, mobile, airline, pnr, ticket, travelInDays, type, supplierIdx, net, sale, received, method, status] */
   var raw = [
@@ -2742,7 +2758,9 @@ function seedDemo(){
       REMINDER_DAYS_BEFORE:"2", ADMIN_EMAIL:"", WHATSAPP_API_URL:"",
       LOW_PROFIT_WARNING_SAR:"100", DEFAULT_COMMISSION_PERCENT:"0", DOCUMENT_ALERT_DAYS:"30",
       SUPPLIER_DUE_ALERT_DAYS:"3", BACKUP_FOLDER_NAME:"ALHARBI_ERP_BACKUPS", QUOTATION_PREFIX:"QT",
-      NEXT_QUOTATION_NUMBER:"3", REFUND_APPROVAL_RULE:"ALL_AGENT", DISCOUNT_APPROVAL_RULE:"ALL_AGENT" },
+      NEXT_QUOTATION_NUMBER:"3", REFUND_APPROVAL_RULE:"ALL_AGENT", DISCOUNT_APPROVAL_RULE:"ALL_AGENT", PKR_PER_SAR:"74",
+      DAILY_SUMMARY_ENABLED:"1", DAILY_SUMMARY_LAST_SENT:"", PUBLIC_OFFERS_ENABLED:"1",
+      WEBSITE_WHATSAPP:"966596665234" },
     branches:[
       { BranchID:"BR1", BranchName:"Jeddah", City:"Jeddah", Status:"ACTIVE", CreatedAt:todayISO(-90) },
       { BranchID:"BR2", BranchName:"Makkah", City:"Makkah", Status:"ACTIVE", CreatedAt:todayISO(-30) }
@@ -2816,6 +2834,8 @@ function demoRecalc(b){
 }
 function demoApi(action, d){
   if(!DB) seedDemo();
+  var v3res = demoApiV3(action, d);
+  if(v3res !== undefined) return v3res;
   var v2res = demoApiV2(action, d);
   if(v2res !== undefined) return v2res;
   switch(action){
@@ -2965,7 +2985,7 @@ function demoApi(action, d){
       if(DB.users.some(function(u){ return u.Username.toLowerCase() === String(d.Username||"").toLowerCase(); }))
         throw new Error("Username already exists");
       var nu = { UserID:"U"+(++DB.seq.user), FullName:d.FullName, Mobile:d.Mobile, Username:d.Username,
-        Password:d.Password, Role:d.Role || "AGENT", Branch:d.Branch || "Jeddah", Status:"ACTIVE", CreatedAt:todayISO(0) , CommissionPercent:num(d.CommissionPercent), PermissionsJSON:d.PermissionsJSON || "" };
+        Password:d.Password, Role:d.Role || "AGENT", Branch:d.Branch || "Jeddah", Status:"ACTIVE", CreatedAt:todayISO(0) , CommissionPercent:num(d.CommissionPercent), BasicSalary:num(d.BasicSalary), PermissionsJSON:d.PermissionsJSON || "" };
       DB.users.push(nu); var cc = Object.assign({}, nu); delete cc.Password; return { user:cc };
     }
     case "updateAgent": case "deactivateAgent": case "resetAgentPassword": {
@@ -2974,6 +2994,7 @@ function demoApi(action, d){
       if(!tu) throw new Error("User not found");
       if(action === "updateAgent") Object.assign(tu, { FullName:d.FullName || tu.FullName, Mobile:d.Mobile || tu.Mobile, Role:d.Role || tu.Role, Branch:d.Branch || tu.Branch, Status:d.Status || tu.Status,
         CommissionPercent: d.CommissionPercent != null ? num(d.CommissionPercent) : tu.CommissionPercent,
+        BasicSalary: d.BasicSalary != null ? num(d.BasicSalary) : tu.BasicSalary,
         PermissionsJSON: d.PermissionsJSON != null ? d.PermissionsJSON : tu.PermissionsJSON });
       if(action === "deactivateAgent") tu.Status = d.Status || "INACTIVE";
       if(action === "resetAgentPassword"){ if(!d.Password) throw new Error("New password required"); tu.Password = d.Password; }
@@ -3041,6 +3062,14 @@ const NAV = [
   ["users","User Management","users","users",true],
   ["branches","Branches","building","settings",true],
   ["audit-log","Audit Log","list","users",true],
+  ["booking-requests","Booking Requests","list","requests",true],
+  ["leads","Leads","users","leads",false],
+  ["offers","Offers / Poster Maker","invoice","offers",false],
+  ["statement-match","Supplier Statement Match","search","suppliers",false],
+  ["pkr-calculator","PKR/SAR Calculator","cash","payments",false],
+  ["attendance","Attendance","users","attendance",false],
+  ["salary","Salary","cash","salary",false],
+  ["whatsapp-templates","WhatsApp Templates","invoice","templates",false],
   ["settings","Settings","settings","settings",false]
 ];
 
@@ -3228,7 +3257,10 @@ function pagesHtml(){
     '<div id="cpResult"></div>' +
     '<form id="cpForm" style="display:none"><div class="grid form">' +
     field("Payment Date", inp("cpDate","date")) +
-    field("Amount (SAR) *", inp("cpAmount","number",'min="0.01" step="0.01" required')) +
+    field("Currency", sel("cpCurrency",[["SAR","SAR"],["PKR","PKR"]])) +
+    field("Amount *", inp("cpAmount","number",'min="0.01" step="0.01" required')) +
+    '<div class="field cp-pkr" style="display:none"><label>Rate (PKR per 1 SAR)</label>'+inp("cpRate","number",'min="0.01" step="0.01"')+"</div>" +
+    '<div class="field cp-pkr" style="display:none"><label>SAR Equivalent (auto)</label>'+inp("cpSarEquiv","number",'readonly tabindex="-1"')+"</div>" +
     field("Payment Method", sel("cpMethod",cpMethods)) +
     '<div class="field cp-bank" style="display:none"><label>Bank Name</label>'+inp("cpBank")+"</div>" +
     '<div class="field cp-bank" style="display:none"><label>Reference Number</label>'+inp("cpRef")+"</div>" +
@@ -3334,6 +3366,7 @@ function pagesHtml(){
     field("Role", sel("usRole",[["AGENT","AGENT"],["SUPER_ADMIN","SUPER_ADMIN"]])) +
     field("Branch", '<select id="usBranch" class="branch-select"><option value="Jeddah">Jeddah</option></select>') +
     field("Commission %", inp("usCommission","number",'min="0" max="100" step="0.01" value="0"')) +
+    field("Basic Salary (SAR/month)", inp("usBasicSalary","number",'min="0" step="0.01" value="0"')) +
     field("Status", sel("usStatus",[["ACTIVE","ACTIVE"],["INACTIVE","INACTIVE"]])) + "</div>" +
     '<div class="field"><label>Permissions (sab tick = role ki full access)</label><div class="permgrid" id="usPerms"></div></div>' +
     '<input type="hidden" id="usId"><p class="error-text" id="usError"></p>' +
@@ -3355,10 +3388,17 @@ function pagesHtml(){
     field("Backup Folder Name", inp("setBackupFolder")) +
     field("Quotation Prefix", inp("setQuotePrefix")) +
     field("Refund Approval Rule", sel("setRefundRule",[["ALL_AGENT","ALL_AGENT"],["NONE","NONE"]])) +
-    field("Discount Approval Rule", sel("setDiscountRule",[["ALL_AGENT","ALL_AGENT"],["NONE","NONE"]])) + "</div>" +
+    field("Discount Approval Rule", sel("setDiscountRule",[["ALL_AGENT","ALL_AGENT"],["NONE","NONE"]])) +
+    field("PKR Rate (PKR per 1 SAR)", inp("setPkrRate","number",'min="0.01" step="0.01"')) +
+    field("Daily Summary Email", sel("setDailySummary",[["1","ON - rozana summary email"],["0","OFF"]])) +
+    field("Public Offers on Website", sel("setPublicOffers",[["1","ON"],["0","OFF"]])) +
+    field("Website WhatsApp Number", inp("setWebsiteWhatsapp","tel",'placeholder="966596665234"')) + "</div>" +
+    '<p class="small muted"><b>Customer website:</b> Customer_Website.html ko Blogger par alag page (masalan /p/book.html) mein paste karein aur us mein yehi Apps Script Web App URL likhein. Website par sirf ACTIVE offers nazar aati hain, aur wahan se aane wali booking requests Booking Requests screen aur Leads mein aa jati hain. Koi login ya private data website par nahi hota.</p>' +
     '<p class="error-text" id="setError"></p><button class="btn" type="submit">Save Settings</button>' +
     (isAdmin() ? ' <button class="btn secondary" type="button" id="sendRemindersBtn">Send Flight Reminders Now</button>' +
-      ' <button class="btn gold" type="button" id="backupBtn">Run Backup Now</button>' : "") +
+      ' <button class="btn gold" type="button" id="backupBtn">Run Backup Now</button>' +
+      ' <button class="btn secondary" type="button" id="sendSummaryBtn">Send Daily Summary Now</button>' : "") +
+    '<div id="summaryResult"></div>' +
     '<p class="small muted" style="margin-top:12px"><b>Mobile app / PWA note:</b> Blogger par full PWA install nahi hota. ' +
     'Phone ke browser menu se "Add to Home screen" karke home-screen shortcut bana sakte hain - app icon se yehi page khule ga, ' +
     'lekin offline mode aur push notifications Blogger par nahi milte.</p>' +
@@ -3370,7 +3410,7 @@ function pagesHtml(){
     '<p class="error-text" id="pwError"></p><button class="btn" type="submit">Change Password</button></form>' +
     '<div class="card"><h3>About</h3><p class="muted">ALHARBI TRAVEL ERP &middot; Mob 0596665234 &middot; Office Jeddah. ' +
     (DEMO_MODE ? "Currently in DEMO design mode: data is sample data stored only in this browser tab and is not secure."
-               : "Connected to the Apps Script backend.") + "</p></div></section>" + v2PagesHtml();
+               : "Connected to the Apps Script backend.") + "</p></div></section>" + v2PagesHtml() + v3PagesHtml();
 }
 
 /* ============================ Shared renderers ============================ */
@@ -3550,7 +3590,7 @@ function loadSuppliersIntoSelects(){
   return apiOrThrow("getSuppliers", {}).then(function(data){
     cache.suppliers = asArray(data, ["suppliers"]);
     document.querySelectorAll(".supplier-select").forEach(function(selEl){
-      var keepAll = selEl.id === "rpSupplier";
+      var keepAll = selEl.id === "rpSupplier" || selEl.id === "stSupplier";
       var cur = selEl.value;
       selEl.innerHTML = (keepAll ? '<option value="">All suppliers</option>' : "") +
         cache.suppliers.filter(function(s){ return String(s.Status).toUpperCase() === "ACTIVE" || keepAll; })
@@ -3638,12 +3678,13 @@ function loadUsers(){
   return apiOrThrow("listUsers", {}).then(function(data){
     cache.users = asArray(data, ["users"]);
     $("usersTable").innerHTML = !cache.users.length ? '<p class="muted">No users.</p>' :
-      "<table><tr><th>Name</th><th>Username</th><th>Mobile</th><th>Role</th><th>Branch</th><th>Commission %</th><th>Status</th><th>Actions</th></tr>" +
+      "<table><tr><th>Name</th><th>Username</th><th>Mobile</th><th>Role</th><th>Branch</th><th>Commission %</th><th>Basic Salary</th><th>Status</th><th>Actions</th></tr>" +
       cache.users.map(function(u){
         var active = String(u.Status).toUpperCase() === "ACTIVE";
         return "<tr><td><b>"+escapeHtml(u.FullName)+"</b></td><td>"+escapeHtml(u.Username)+"</td><td>"+escapeHtml(u.Mobile)+
           "</td><td>"+escapeHtml(u.Role)+"</td><td>"+escapeHtml(u.Branch||"-")+"</td><td>"+
-          escapeHtml(u.CommissionPercent == null || u.CommissionPercent === "" ? "-" : u.CommissionPercent)+"</td><td>"+statusBadge(u.Status)+"</td><td>"+
+          escapeHtml(u.CommissionPercent == null || u.CommissionPercent === "" ? "-" : u.CommissionPercent)+"</td><td>"+
+          escapeHtml(u.BasicSalary == null || u.BasicSalary === "" ? "-" : money(u.BasicSalary))+"</td><td>"+statusBadge(u.Status)+"</td><td>"+
           '<button class="btn secondary small" type="button" data-user-edit="'+escapeHtml(u.UserID)+'">Edit</button> '+
           '<button class="btn secondary small" type="button" data-user-toggle="'+escapeHtml(u.UserID)+'">'+(active?"Deactivate":"Activate")+"</button> "+
           '<button class="btn secondary small" type="button" data-user-reset="'+escapeHtml(u.UserID)+'">Reset Password</button></td></tr>';
@@ -3656,6 +3697,7 @@ function loadUsers(){
         $("usUsername").value = u.Username || ""; $("usPassword").value = "";
         $("usRole").value = u.Role || "AGENT"; $("usBranch").value = u.Branch || "Jeddah";
         $("usCommission").value = u.CommissionPercent == null ? 0 : u.CommissionPercent;
+        if($("usBasicSalary")) $("usBasicSalary").value = u.BasicSalary == null ? 0 : u.BasicSalary;
         var up = null;
         try{ up = u.PermissionsJSON ? JSON.parse(u.PermissionsJSON) : (u.permissions || null); }catch(e){ up = null; }
         setPermChecks(up && up.length ? up : null);
@@ -3705,6 +3747,10 @@ function loadSettings(){
     $("setQuotePrefix").value = s.QUOTATION_PREFIX || "QT";
     $("setRefundRule").value = s.REFUND_APPROVAL_RULE || "ALL_AGENT";
     $("setDiscountRule").value = s.DISCOUNT_APPROVAL_RULE || "ALL_AGENT";
+    if($("setPkrRate")) $("setPkrRate").value = s.PKR_PER_SAR || "74";
+    if($("setDailySummary")) $("setDailySummary").value = String(s.DAILY_SUMMARY_ENABLED == null ? "1" : s.DAILY_SUMMARY_ENABLED);
+    if($("setPublicOffers")) $("setPublicOffers").value = String(s.PUBLIC_OFFERS_ENABLED == null ? "1" : s.PUBLIC_OFFERS_ENABLED);
+    if($("setWebsiteWhatsapp")) $("setWebsiteWhatsapp").value = s.WEBSITE_WHATSAPP || "966596665234";
     window.__lowProfitWarn = num(s.LOW_PROFIT_WARNING_SAR) || 100;
   }).catch(function(e){ $("setError").textContent = e.message; });
 }
@@ -3955,10 +4001,17 @@ function wireForms(){
     $("cpResult").innerHTML = bookingSummaryHtml(booking);
     $("cpForm").style.display = "";
     $("cpAmount").value = num(booking.CustomerPending) > 0 ? num(booking.CustomerPending).toFixed(2) : "";
+    if($("cpCurrency") && $("cpCurrency").value === "PKR" && num(booking.CustomerPending) > 0){
+      var cpRateNow = num($("cpRate") ? $("cpRate").value : 0) || 74;
+      $("cpAmount").value = (Math.round(num(booking.CustomerPending) * cpRateNow * 100) / 100).toFixed(2);
+    }
+    if(typeof window.__cpRefreshCurrency === "function") window.__cpRefreshCurrency();
     $("cpHistory").innerHTML = pays.length ?
       "<h3>Payment History</h3><div class=\"tablewrap\"><table><tr><th>Date</th><th>Amount</th><th>Method</th><th>Bank / Ref</th><th>Remarks</th></tr>" +
       pays.map(function(p){
-        return "<tr><td>"+fmtDate(p.PaymentDate)+"</td><td>"+escapeHtml(money(p.Amount))+"</td><td>"+escapeHtml(p.PaymentMethod)+
+        return "<tr><td>"+fmtDate(p.PaymentDate)+"</td><td>"+escapeHtml(money(p.Amount))+
+          (p.Currency === "PKR" && num(p.OriginalAmount) ? "<br><span class=\"muted\">PKR "+escapeHtml(num(p.OriginalAmount).toLocaleString("en-US"))+" @ "+escapeHtml(p.ExchangeRate)+"</span>" : "")+
+          "</td><td>"+escapeHtml(p.PaymentMethod)+
           "</td><td>"+escapeHtml([p.BankName,p.ReferenceNumber].filter(Boolean).join(" / ")||"-")+"</td><td>"+escapeHtml(p.Remarks||"-")+"</td></tr>";
       }).join("") + "</table></div>" : '<p class="muted">No payments recorded yet.</p>';
   }
@@ -3999,23 +4052,64 @@ function wireForms(){
   }
   $("cpSearchBtn").addEventListener("click", cpSearch);
   $("cpSearch").addEventListener("input", debounce(cpSearch, 450));
+  var cpPrevCurrency = "SAR";
+  function cpRefreshCurrency(){
+    var cur = $("cpCurrency") ? $("cpCurrency").value : "SAR";
+    document.querySelectorAll(".cp-pkr").forEach(function(el){ el.style.display = cur === "PKR" ? "" : "none"; });
+    if(cur === "PKR" && $("cpRate") && !num($("cpRate").value)){
+      apiOrThrow("getSettings", {}).then(function(data){
+        var st = (data && data.settings) || data || {};
+        if(Array.isArray(st)){ var o = {}; st.forEach(function(r){ o[r.Key] = r.Value; }); st = o; }
+        if(!num($("cpRate").value)) $("cpRate").value = num(st.PKR_PER_SAR) || 74;
+        cpRefreshCurrency();
+      }).catch(function(){ if(!num($("cpRate").value)) $("cpRate").value = 74; });
+    }
+    var rate = num($("cpRate") ? $("cpRate").value : 0);
+    if($("cpSarEquiv")) $("cpSarEquiv").value =
+      cur === "PKR" && rate > 0 && num($("cpAmount").value) > 0
+        ? (Math.round(num($("cpAmount").value) / rate * 100) / 100).toFixed(2) : "";
+    cpPrevCurrency = cur;
+  }
+  window.__cpRefreshCurrency = cpRefreshCurrency;
+  if($("cpCurrency")) $("cpCurrency").addEventListener("change", function(){
+    var cur = $("cpCurrency").value, rate = num($("cpRate") ? $("cpRate").value : 0) || 74;
+    var amt = num($("cpAmount").value);
+    if(amt > 0 && cur !== cpPrevCurrency){
+      $("cpAmount").value = cur === "PKR"
+        ? (Math.round(amt * rate * 100) / 100).toFixed(2)
+        : (Math.round(amt / rate * 100) / 100).toFixed(2);
+    }
+    cpRefreshCurrency();
+  });
+  if($("cpAmount")) $("cpAmount").addEventListener("input", cpRefreshCurrency);
+  if($("cpRate")) $("cpRate").addEventListener("input", cpRefreshCurrency);
   $("cpMethod").addEventListener("change", function(){ toggleBankFields("cpMethod","cp-bank"); });
   $("cpForm").addEventListener("submit", function(ev){
     ev.preventDefault(); if(!cpBooking) return; $("cpError").textContent = "";
+    var currency = $("cpCurrency") ? $("cpCurrency").value : "SAR";
+    var originalAmount = num($("cpAmount").value);
+    var exchangeRate = currency === "PKR" ? num($("cpRate").value) : 1;
+    if(originalAmount <= 0){ $("cpError").textContent = "Amount 0 se zyada hona chahiye."; return; }
+    if(currency === "PKR" && exchangeRate <= 0){ $("cpError").textContent = "PKR rate likhein (PKR per 1 SAR)."; return; }
+    var sarAmount = currency === "PKR"
+      ? Math.round(originalAmount / exchangeRate * 100) / 100 : originalAmount;
     apiOrThrow("recordCustomerPayment", {
       InvoiceNumber:cpBooking.InvoiceNumber, PaymentDate:$("cpDate").value || todayISO(0),
-      Amount:num($("cpAmount").value), PaymentMethod:$("cpMethod").value,
+      Amount:sarAmount, Currency:currency, OriginalAmount:originalAmount, ExchangeRate:exchangeRate,
+      PaymentMethod:$("cpMethod").value,
       BankName:$("cpBank").value.trim(), ReferenceNumber:$("cpRef").value.trim(), Remarks:$("cpRemarks").value.trim()
     }).then(function(res){
       toast("Customer payment recorded");
-      var amt = num($("cpAmount").value), method = $("cpMethod").value;
+      var amt = sarAmount, method = $("cpMethod").value;
       var upd = (res && res.booking) || cpBooking;
       var pendingAfter = upd && upd.CustomerPending != null ? num(upd.CustomerPending)
         : Math.max(0, num(cpBooking.CustomerPending) - amt);
+      var origText = currency === "PKR"
+        ? " (PKR " + originalAmount.toLocaleString("en-US") + " @ rate " + exchangeRate + ")" : "";
       var body = "Assalam-o-Alaikum " + (cpBooking.PassengerName || "") + ",\nPayment receipt:\nInvoice: " +
-        cpBooking.InvoiceNumber + "\nPNR: " + (cpBooking.PNR || "") + "\nAmount Received: " + money(amt) +
+        cpBooking.InvoiceNumber + "\nPNR: " + (cpBooking.PNR || "") + "\nAmount Received: " + money(amt) + origText +
         " (" + method + ")\nBalance Pending: " + money(pendingAfter) + "\nShukriya.";
-      $("cpReceipt").innerHTML = '<div class="resultbox"><b>Payment recorded:</b> ' + escapeHtml(money(amt)) +
+      $("cpReceipt").innerHTML = '<div class="resultbox"><b>Payment recorded:</b> ' + escapeHtml(money(amt) + origText) +
         " &middot; Balance Pending: <b>" + escapeHtml(money(pendingAfter)) + '</b> &nbsp;' +
         waBtn(cpBooking.PassengerMobile, body, "WhatsApp Receipt") + "</div>";
       cpLoad(cpBooking.InvoiceNumber, cpBooking.InvoiceNumber);
@@ -4205,7 +4299,7 @@ function wireForms(){
     var base = { FullName:$("usName").value.trim(), Mobile:$("usMobile").value.trim(),
       Username:$("usUsername").value.trim(), Role:$("usRole").value,
       Branch:$("usBranch").value, Status:$("usStatus").value,
-      CommissionPercent:num($("usCommission").value),
+      CommissionPercent:num($("usCommission").value), BasicSalary:num($("usBasicSalary") ? $("usBasicSalary").value : 0),
       PermissionsJSON: chosenPerms.length === PERM_KEYS.length ? "" : JSON.stringify(chosenPerms) };
     var chain;
     if(!id){
@@ -4237,7 +4331,9 @@ function wireForms(){
       LOW_PROFIT_WARNING_SAR:$("setLowProfit").value, DEFAULT_COMMISSION_PERCENT:$("setDefCommission").value,
       DOCUMENT_ALERT_DAYS:$("setDocDays").value, SUPPLIER_DUE_ALERT_DAYS:$("setSupDueDays").value,
       BACKUP_FOLDER_NAME:$("setBackupFolder").value.trim(), QUOTATION_PREFIX:$("setQuotePrefix").value.trim(),
-      REFUND_APPROVAL_RULE:$("setRefundRule").value, DISCOUNT_APPROVAL_RULE:$("setDiscountRule").value
+      REFUND_APPROVAL_RULE:$("setRefundRule").value, DISCOUNT_APPROVAL_RULE:$("setDiscountRule").value,
+      PKR_PER_SAR:$("setPkrRate").value, DAILY_SUMMARY_ENABLED:$("setDailySummary").value,
+      PUBLIC_OFFERS_ENABLED:$("setPublicOffers").value, WEBSITE_WHATSAPP:$("setWebsiteWhatsapp").value.trim()
     }}).then(function(){ toast("Settings saved"); window.__lowProfitWarn = num($("setLowProfit").value) || 100; })
       .catch(function(e){ $("setError").textContent = e.message; });
   });
@@ -4285,7 +4381,20 @@ const I18N_UR = {
   "Create Quotation":"کوٹیشن بنائیں","Convert to Booking":"بکنگ میں تبدیل کریں","Save Branch":"برانچ محفوظ کریں",
   "Upcoming Flights":"آنے والی فلائٹس","Payment History":"ادائیگی کی ہسٹری","Refund History":"ریفنڈ ہسٹری",
   "Commission Report":"کمیشن رپورٹ","Agent Performance":"ایجنٹ کارکردگی","Dark mode":"ڈارک موڈ","Light mode":"لائٹ موڈ",
-  "Send Flight Reminders Now":"فلائٹ ریمائنڈرز ابھی بھیجیں","Run Backup Now":"بیک اپ ابھی بنائیں"
+  "Send Flight Reminders Now":"فلائٹ ریمائنڈرز ابھی بھیجیں","Run Backup Now":"بیک اپ ابھی بنائیں",
+  "Booking Requests":"بکنگ درخواستیں","Leads":"لیڈز","Offers / Poster Maker":"آفرز / پوسٹر میکر",
+  "Supplier Statement Match":"سپلائر اسٹیٹمنٹ میچ","PKR/SAR Calculator":"PKR/SAR کیلکولیٹر",
+  "Attendance":"حاضری","Salary":"تنخواہ","WhatsApp Templates":"واٹس ایپ ٹیمپلیٹس",
+  "Add Lead":"لیڈ شامل کریں","Edit Lead":"لیڈ تبدیل کریں","Leads List":"لیڈز کی فہرست","Save Lead":"لیڈ محفوظ کریں",
+  "Offers List":"آفرز کی فہرست","Poster Preview":"پوسٹر پیش نظارہ","Save Offer":"آفر محفوظ کریں",
+  "Download PNG (1080x1080)":"PNG ڈاؤن لوڈ کریں","Copy WhatsApp Caption":"واٹس ایپ کیپشن کاپی کریں",
+  "Match Statement":"اسٹیٹمنٹ میچ کریں","Load Sample":"نمونہ لوڈ کریں","Download Result CSV":"نتیجہ CSV ڈاؤن لوڈ کریں",
+  "Convert":"تبدیل کریں","Save Rate in Settings":"ریٹ سیٹنگز میں محفوظ کریں",
+  "Record Payment in PKR":"PKR میں ادائیگی درج کریں","Mark Attendance":"حاضری لگائیں",
+  "Load Month":"مہینہ لوڈ کریں","Load Salary":"تنخواہ لوڈ کریں","Save Salary":"تنخواہ محفوظ کریں",
+  "Save / Pay Salary":"تنخواہ محفوظ / ادا کریں","Copy Message":"پیغام کاپی کریں",
+  "Send on WhatsApp":"واٹس ایپ پر بھیجیں","Templates List":"ٹیمپلیٹس کی فہرست",
+  "Send Daily Summary Now":"روزانہ خلاصہ ابھی بھیجیں","Reload":"دوبارہ لوڈ کریں"
 };
 function tr(en){ return LANG === "ur" ? (I18N_UR[en] || en) : en; }
 function applyLang(){
@@ -4313,7 +4422,7 @@ function setLang(l){
   var active = document.querySelector(".page.active");
   if(active) showPage(active.id.replace("page-",""));
 }
-const PERM_KEYS = ["dashboard","booking","payments","suppliers","refunds","invoice","search","reports","expenses","users","settings","modules","wallet","approvals"];
+const PERM_KEYS = ["dashboard","booking","payments","suppliers","refunds","invoice","search","reports","expenses","users","settings","modules","wallet","approvals","leads","offers","attendance","salary","templates","requests"];
 function myPermissions(){
   var u = session.user || {};
   var p = u.permissions || u.Permissions || null;
@@ -5111,9 +5220,11 @@ function wireV2Forms(){
       toast((res && (res.note || res.message)) || "Backup ban gaya");
     }).catch(function(e){ toast(e.message, true); });
   });
+  wireV3Forms();
 }
 
 
+/* V3 form wiring is called from wireForms via wireV2Forms end (see below marker) */
 /* ============================ V2 demo API (sample data only) ============================ */
 function demoMatches(q){
   q = String(q || "").trim(); if(!q) return [];
@@ -5292,7 +5403,13 @@ function demoApiV2(action, d){
     case "recordCustomerPayment": {
       var pb = demoFindBooking(d.InvoiceNumber || d.query);
       if(!pb) throw new Error("Booking not found");
-      if(num(d.Amount) <= 0) throw new Error("Amount must be greater than 0");
+      var cpCurrency = String(d.Currency || "SAR").toUpperCase() === "PKR" ? "PKR" : "SAR";
+      var cpRate = cpCurrency === "PKR" ? (num(d.ExchangeRate) || num(DB.settings.PKR_PER_SAR) || 74) : 1;
+      var cpOriginal = num(d.OriginalAmount) || num(d.Amount);
+      var cpSar = num(d.Amount) > 0 ? num(d.Amount)
+        : (cpCurrency === "PKR" && cpRate > 0 ? Math.round(cpOriginal / cpRate * 100) / 100 : cpOriginal);
+      if(cpSar <= 0) throw new Error("Amount must be greater than 0");
+      d = Object.assign({}, d, { Amount:cpSar });
       if(String(d.PaymentMethod).toUpperCase() === "WALLET"){
         var bal = demoWalletBalance(pb.PassengerMobile);
         if(bal < num(d.Amount)) throw new Error("Wallet balance kam hai: " + money(bal));
@@ -5302,7 +5419,8 @@ function demoApiV2(action, d){
           Remarks:"Adjusted against invoice " + pb.InvoiceNumber, CreatedAt:todayISO(0) });
       }
       DB.customerPayments.push({ PaymentID:"CP" + (++DB.seq.payment), InvoiceNumber:pb.InvoiceNumber, BookingID:pb.BookingID,
-        AgentID:myId(), PassengerName:pb.PassengerName, PaymentDate:d.PaymentDate || todayISO(0), Amount:num(d.Amount),
+        AgentID:myId(), PassengerName:pb.PassengerName, PaymentDate:d.PaymentDate || todayISO(0), Amount:cpSar,
+        Currency:cpCurrency, OriginalAmount:cpOriginal, ExchangeRate:cpRate,
         PaymentMethod:d.PaymentMethod || "CASH", BankName:d.BankName || "", ReferenceNumber:d.ReferenceNumber || "",
         Remarks:d.Remarks || "", CreatedAt:todayISO(0) });
       return { booking:demoRecalc(pb), walletBalance:demoWalletBalance(pb.PassengerMobile) };
@@ -5574,6 +5692,1522 @@ function demoApiV2(action, d){
     case "getAuditLogs": {
       if(!isAdmin()) throw new Error("Admin only");
       return { logs:DB.auditLogs };
+    }
+    default: return undefined;
+  }
+}
+
+
+
+/* ============================ V3 screens ============================ */
+function v3SampleTag(){
+  return DEMO_MODE ? ' <span class="badge warn">DEMO SAMPLE DATA</span>' : "";
+}
+function copyTextV3(text, msg){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast(msg || "Copied"); })
+      .catch(function(){ window.prompt("Copy karein:", text); });
+  } else window.prompt("Copy karein:", text);
+}
+function telBtnV3(mobile){
+  var m = String(mobile || "").trim();
+  return m ? '<a class="btn secondary small" href="tel:' + escapeHtml(m) + '">Call</a>' : "";
+}
+function round2V3(v){ return Math.round(num(v) * 100) / 100; }
+function daysInMonthV3(month){
+  var p = String(month || todayISO(0).slice(0,7)).split("-");
+  return new Date(num(p[0]), num(p[1]), 0).getDate();
+}
+var cacheUsersV3 = [];
+function loadUsersV3(){
+  if(!isAdmin()){
+    var u = session.user || {};
+    cacheUsersV3 = [{ UserID:myId(), FullName:u.FullName || u.Username || "Me", Role:u.Role || "AGENT", Status:"ACTIVE" }];
+    return Promise.resolve(cacheUsersV3);
+  }
+  if(cacheUsersV3.length > 1) return Promise.resolve(cacheUsersV3);
+  return apiOrThrow("listUsers", {}).then(function(data){
+    cacheUsersV3 = asArray(data, ["users"]);
+    return cacheUsersV3;
+  }).catch(function(){ cacheUsersV3 = cache.users || []; return cacheUsersV3; });
+}
+function userOptionsV3(selected, includeBlank, blankLabel){
+  var html = includeBlank ? '<option value="">' + escapeHtml(blankLabel || "Unassigned") + "</option>" : "";
+  html += cacheUsersV3.map(function(u){
+    return '<option value="' + escapeHtml(u.UserID) + '"' + (String(u.UserID) === String(selected || "") ? " selected" : "") + ">" +
+      escapeHtml(u.FullName || u.Username || u.UserID) + "</option>";
+  }).join("");
+  return html;
+}
+function v3PagesHtml(){
+  var serviceOpts = [["TICKET","TICKET"],["UMRAH","UMRAH"],["VISA","VISA"],["HOTEL","HOTEL"],["GROUP","GROUP"],["OTHER","OTHER"]];
+  return "" +
+
+  /* Booking Requests (admin) */
+  '<section class="page" id="page-booking-requests"><div class="card"><h3>Booking Requests' + v3SampleTag() + "</h3>" +
+    '<p class="muted small">Customer website se aane wali requests. Status change karein, agent assign karein, phir Convert se New Booking prefill karke booking banayein. Booking ban jaye to invoice number likh kar status CONVERTED kar dein.</p>' +
+    '<div class="toolbar"><div class="field"><label>Status filter</label>' +
+      sel("rqStatusFilter",[["","All statuses"],["NEW","NEW"],["CONTACTED","CONTACTED"],["DONE","DONE"],["CONVERTED","CONVERTED"]]) + "</div>" +
+      '<button class="btn secondary" type="button" id="rqReload">Reload</button></div>' +
+    '<div class="tablewrap" id="rqList"></div></div></section>' +
+
+  /* Leads */
+  '<section class="page" id="page-leads"><form class="card" id="leadForm"><h3 id="leadFormTitle">Add Lead' + v3SampleTag() + '</h3><div class="grid form">' +
+    field("Customer Name *", inp("ldName","text","required")) +
+    field("Customer Mobile *", inp("ldMobile","tel",'required placeholder="05xxxxxxxx"')) +
+    field("Service Type", sel("ldService",serviceOpts)) +
+    field("Route / Package", inp("ldRoute","text",'placeholder="e.g. Jeddah to Lahore"')) +
+    field("Budget (SAR)", inp("ldBudget","number",'min="0" step="0.01"')) +
+    field("Source", sel("ldSource",[["Walk-in","Walk-in"],["Phone","Phone"],["WhatsApp","WhatsApp"],["Website","Website"],["Referral","Referral"],["Other","Other"]])) +
+    field("Follow-up Date", inp("ldFollowUp","date")) +
+    field("Status", sel("ldStatus",[["New","New"],["Contacted","Contacted"],["Interested","Interested"],["Quoted","Quoted"],["Booked","Booked"],["Lost","Lost"]])) +
+    (isAdmin() ? field("Assign Agent", '<select id="ldAgent"></select>') : "") +
+    field("Converted Invoice Number", inp("ldConvertedInvoice","text",'placeholder="Booking ke baad, e.g. AHT01"')) +
+    field("Remarks", inp("ldRemarks")) + "</div>" +
+    '<input type="hidden" id="ldId"><p class="error-text" id="ldError"></p>' +
+    '<button class="btn" type="submit">Save Lead</button> <button class="btn secondary" type="button" id="ldCancel">Clear</button></form>' +
+    '<div class="card"><h3>Leads List</h3>' +
+    '<p class="muted small">Aaj ya guzri hui follow-up date wali leads highlight hoti hain. Agent ko sirf apni leads nazar aati hain (backend bhi yehi rule lagata hai).</p>' +
+    '<div class="toolbar"><div class="field"><label>Status filter</label>' +
+      sel("ldStatusFilter",[["","All statuses"],["New","New"],["Contacted","Contacted"],["Interested","Interested"],["Quoted","Quoted"],["Booked","Booked"],["Lost","Lost"]]) + "</div>" +
+      '<div class="field"><label>Search name / mobile / route</label>' + inp("ldSearch","search",'placeholder="Type to search..."') + "</div>" +
+      '<label class="permitem" style="align-self:center"><input type="checkbox" id="ldTodayOnly"> Sirf follow-up due</label>' +
+      '<button class="btn secondary" type="button" id="ldReload">Reload</button></div>' +
+    '<div id="ldSummary"></div><div class="tablewrap" id="ldList"></div></div></section>' +
+
+  /* Offers / Poster Maker */
+  '<section class="page" id="page-offers"><div class="grid cols2"><form class="card" id="offerForm"><h3 id="offerFormTitle">Offers / Poster Maker' + v3SampleTag() + '</h3><div class="grid form">' +
+    field("Offer Title *", inp("ofTitle","text",'required placeholder="e.g. Jeddah to Lahore Special Fare"')) +
+    field("Service Type", sel("ofService",serviceOpts)) +
+    field("Route From", inp("ofFrom","text",'placeholder="Jeddah"')) +
+    field("Route To", inp("ofTo","text",'placeholder="Lahore"')) +
+    field("Airline", inp("ofAirline","text",'placeholder="e.g. Saudia" list="airlineList"')) +
+    field("Travel Date", inp("ofTravelDate","date")) +
+    field("Price (SAR) *", inp("ofPrice","number",'min="0" step="0.01" required')) +
+    field("Old Price (SAR)", inp("ofOldPrice","number",'min="0" step="0.01"')) +
+    field("Valid Until", inp("ofValidUntil","date")) +
+    field("Status", sel("ofStatus",[["ACTIVE","ACTIVE"],["INACTIVE","INACTIVE"]])) + "</div>" +
+    field("Details", '<textarea id="ofDetails" rows="3" placeholder="Baggage, hotel, visa waghera ki tafseel"></textarea>') +
+    '<input type="hidden" id="ofId"><p class="error-text" id="ofError"></p>' +
+    '<div class="actions"><button class="btn" type="submit">Save Offer</button>' +
+    '<button class="btn gold" type="button" id="ofDownloadPng">Download PNG (1080x1080)</button>' +
+    '<button class="btn wa" type="button" id="ofCopyCaption">Copy WhatsApp Caption</button>' +
+    '<button class="btn secondary" type="button" id="ofCancel">Clear</button></div>' +
+    '<p class="small muted">Save ki hui ACTIVE offer customer website par bhi nazar aati hai (expiry ke baad khud hat jati hai). Poster PNG browser mein banta hai.</p></form>' +
+    '<div class="card"><h3>Poster Preview</h3><div id="posterPreview"></div></div></div>' +
+    '<div class="card"><h3>Offers List</h3><div class="tablewrap" id="ofList"></div></div></section>' +
+
+  /* Supplier Statement Match */
+  '<section class="page" id="page-statement-match"><div class="card"><h3>Supplier Statement Match' + v3SampleTag() + "</h3>" +
+    '<p class="muted small">Supplier ki statement paste karein ya CSV/TSV file upload karein. Header khud pehchana jata hai (PNR, Ticket, Invoice, Amount/Net/Debit, Passenger). Amount system ke Net Amount (supplier cost) se milaya jata hai.</p>' +
+    '<div class="toolbar"><div class="field"><label>Supplier (optional)</label><select id="stSupplier" class="supplier-select"><option value="">All suppliers</option></select></div>' +
+    '<div class="field"><label>Upload CSV / TSV file</label><input id="stFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"></div></div>' +
+    field("Statement data (paste karein)", '<textarea id="stText" rows="9" class="mono" placeholder="PNR,Ticket,Invoice,Amount,Passenger&#10;ABC123,0651234567890,AHT01,1200,Ahmed Raza"></textarea>') +
+    '<p class="small muted" id="stDetect"></p><p class="error-text" id="stError"></p>' +
+    '<div class="actions"><button class="btn" type="button" id="stMatchBtn">Match Statement</button>' +
+    '<button class="btn secondary" type="button" id="stSampleBtn">Load Sample</button>' +
+    '<button class="btn secondary" type="button" id="stDownloadCsv" disabled>Download Result CSV</button></div>' +
+    '<div id="stResult"></div></div></section>' +
+
+  /* PKR / SAR Calculator */
+  '<section class="page" id="page-pkr-calculator"><div class="card"><h3>PKR/SAR Calculator' + v3SampleTag() + '</h3><div class="grid form">' +
+    field("Amount (PKR) *", inp("pkrAmount","number",'min="0" step="0.01" placeholder="e.g. 100000"')) +
+    field("Rate (PKR per 1 SAR) *", inp("pkrRate","number",'min="0.01" step="0.01"')) +
+    field("Amount (SAR)", inp("pkrSarResult","number",'readonly tabindex="-1"')) +
+    field("Reverse check: SAR amount", inp("pkrSarInput","number",'min="0" step="0.01" placeholder="Optional"')) +
+    field("Reverse result (PKR)", inp("pkrReverseResult","number",'readonly tabindex="-1"')) + "</div>" +
+    '<div id="pkrResultBox"></div><p class="error-text" id="pkrError"></p>' +
+    '<div class="actions"><button class="btn" type="button" id="pkrConvertBtn">Convert</button>' +
+    '<button class="btn secondary" type="button" id="pkrSaveRateBtn">Save Rate in Settings</button>' +
+    '<button class="btn gold" type="button" id="pkrGoPayments">Record Payment in PKR</button></div>' +
+    '<p class="small muted" style="margin-top:12px">Customer PKR mein payment kare to Customer Payments screen par Currency = PKR select karein - wahan rate aur SAR equivalent khud bhar jata hai, aur record mein asal PKR amount aur rate dono save hote hain. Accounting hamesha SAR mein rehti hai.</p></div></section>' +
+
+  /* Attendance */
+  '<section class="page" id="page-attendance"><div class="card"><h3>Attendance' + v3SampleTag() + "</h3>" +
+    '<div class="toolbar"><div class="field"><label>Month</label>' + inp("attMonth","month") + "</div>" +
+    '<div class="field"><label>Agent</label><select id="attAgent"></select></div>' +
+    '<button class="btn secondary" type="button" id="attReload">Load Month</button></div>' +
+    '<form id="attForm"><div class="grid form">' +
+    field("Date *", inp("attDate","date","required")) +
+    field("Status", sel("attStatus",[["PRESENT","Present"],["ABSENT","Absent"],["LEAVE","Leave"],["HALF_DAY","Half Day"]])) +
+    field("Remarks", inp("attRemarks")) + "</div>" +
+    '<p class="error-text" id="attError"></p><button class="btn" type="submit">Mark Attendance</button>' +
+    '<span class="small muted"> ' + (isAdmin() ? "Admin kisi bhi agent ki attendance laga sakta hai." : "Agent sirf apni attendance laga sakta hai.") + "</span></form>" +
+    '<div id="attSummary" style="margin-top:14px"></div><div class="tablewrap" id="attList"></div></div></section>' +
+
+  /* Salary */
+  '<section class="page" id="page-salary"><div class="card"><h3>Salary' + v3SampleTag() + "</h3>" +
+    '<p class="muted small">Salary basis: Earned = Basic Salary x (Present + 0.5 x Half Day + Leave) / mahine ke kul din. Absent din unpaid hain. Agar mahine mein attendance bilkul mark na ho to full basic salary ginni jati hai. Basic salary User Management mein har user ke saath save hoti hai.</p>' +
+    '<div class="toolbar"><div class="field"><label>Month</label>' + inp("salMonth","month") + "</div>" +
+    '<button class="btn secondary" type="button" id="salReload">Load Salary</button></div>' +
+    '<div class="tablewrap" id="salList"></div></div>' +
+    '<form class="card" id="salForm"><h3>Save / Pay Salary</h3><div class="grid form">' +
+    field("Agent *", '<select id="salAgent" required></select>') +
+    field("Deductions (SAR)", inp("salDeductions","number",'min="0" step="0.01" value="0"')) +
+    field("Advance (SAR)", inp("salAdvance","number",'min="0" step="0.01" value="0"')) +
+    field("Paid Amount (SAR)", inp("salPaid","number",'min="0" step="0.01" value="0"')) +
+    field("Payment Method", sel("salMethod",[["CASH","Cash"],["BANK","Bank Transfer"]])) +
+    field("Paid Date", inp("salPaidDate","date")) +
+    field("Status", sel("salStatus",[["PENDING","PENDING"],["PARTIAL","PARTIAL"],["PAID","PAID"]])) +
+    field("Remarks", inp("salRemarks")) + "</div>" +
+    '<label class="permitem"><input type="checkbox" id="salRecordExpense" checked> Paid amount ko Staff Salary expense + cash/bank ledger mein record karein (dobara record nahi hota)</label>' +
+    '<p class="error-text" id="salError"></p><div style="margin-top:10px"><button class="btn" type="submit">Save Salary</button></div></form></section>' +
+
+  /* WhatsApp Templates */
+  '<section class="page" id="page-whatsapp-templates"><div class="card"><h3>WhatsApp Templates' + v3SampleTag() + "</h3>" +
+    '<p class="muted small">Template chunein, booking search karein ya fields khud bharein - message tayyar ho jayega. WhatsApp one-tap hai: message aap ke apne WhatsApp se jata hai.</p>' +
+    '<div class="grid form">' +
+    field("Template", '<select id="tplSelect"></select>') +
+    field("Booking search (invoice / PNR / mobile)", inp("tplSearch","search",'placeholder="Search karke fields bhar dein"')) + "</div>" +
+    '<button class="btn secondary" type="button" id="tplSearchBtn">Search Booking</button><div id="tplSearchResult"></div>' +
+    '<div class="grid form" style="margin-top:12px">' +
+    field("{name} Customer Name", inp("tplName")) +
+    field("{pnr} PNR", inp("tplPnr","text",'style="text-transform:uppercase"')) +
+    field("{amount} Amount", inp("tplAmount","text",'placeholder="e.g. SAR 1,450.00"')) +
+    field("{date} Date", inp("tplDate","date")) +
+    field("{invoice} Invoice", inp("tplInvoice")) +
+    field("{route} Route", inp("tplRoute","text",'placeholder="e.g. Jeddah to Lahore"')) +
+    field("{mobile} Customer Mobile (WhatsApp)", inp("tplMobile","tel",'placeholder="05xxxxxxxx"')) + "</div>" +
+    field("Filled Message Preview", '<textarea id="tplPreview" rows="7" readonly></textarea>') +
+    '<div class="actions"><button class="btn secondary" type="button" id="tplCopyBtn">Copy Message</button>' +
+    '<a class="btn wa" id="tplWaBtn" target="_blank" rel="noopener" href="#">Send on WhatsApp</a></div></div>' +
+    (isAdmin() ?
+    '<form class="card" id="tplForm"><h3 id="tplFormTitle">Add Template (Admin)</h3><div class="grid form">' +
+    field("Title *", inp("tplTitle","text","required")) +
+    field("Category", inp("tplCategory","text",'placeholder="e.g. Payment, Flight, Offer"')) +
+    field("Language", sel("tplLanguage",[["Roman Urdu","Roman Urdu"],["English","English"],["Urdu","Urdu"]])) +
+    field("Status", sel("tplStatus",[["ACTIVE","ACTIVE"],["INACTIVE","INACTIVE"]])) + "</div>" +
+    field("Body - placeholders: {name} {pnr} {amount} {date} {invoice} {route} {mobile}",
+      '<textarea id="tplBody" rows="5" required placeholder="Assalam-o-Alaikum {name}, ..."></textarea>') +
+    '<input type="hidden" id="tplId"><p class="error-text" id="tplError"></p>' +
+    '<button class="btn" type="submit">Save Template</button> <button class="btn secondary" type="button" id="tplCancel">Clear</button></form>' : "") +
+    '<div class="card"><h3>Templates List</h3><div class="tablewrap" id="tplList"></div></div></section>';
+}
+
+/* ---------- V3: Booking Requests ---------- */
+var cacheRequests = [];
+function loadBookingRequests(){
+  return loadUsersV3().then(function(){
+    return apiOrThrow("getBookingRequests", {});
+  }).then(function(data){
+    cacheRequests = asArray(data, ["requests","bookingRequests","rows"]);
+    renderBookingRequests();
+  }).catch(function(e){ $("rqList").innerHTML = serverErrorHtml(e.message); });
+}
+function renderBookingRequests(){
+  var f = $("rqStatusFilter") ? $("rqStatusFilter").value : "";
+  var rows = cacheRequests.filter(function(r){ return !f || String(r.Status).toUpperCase() === f; });
+  if(!rows.length){ $("rqList").innerHTML = '<p class="muted">Koi booking request nahi hai. Customer website se request aane par yahan nazar aayegi.</p>'; return; }
+  $("rqList").innerHTML = "<table><tr><th>Request</th><th>Customer</th><th>Service / Route</th><th>Travel / Pax</th><th>Message</th><th>Status</th><th>Assign Agent</th><th>Invoice</th><th>Actions</th></tr>" +
+    rows.map(function(r){
+      var stOpts = ["NEW","CONTACTED","DONE","CONVERTED"].map(function(s){
+        return '<option value="' + s + '"' + (String(r.Status).toUpperCase() === s ? " selected" : "") + ">" + s + "</option>";
+      }).join("");
+      var body = "Assalam-o-Alaikum " + (r.CustomerName || "") + ", aap ki booking request mili hai (" +
+        (r.ServiceType || "") + " - " + (r.RouteOrPackage || "") + "). Hum jald tafseel bhejte hain.";
+      return "<tr><td><b>" + escapeHtml(r.RequestID) + "</b><br><span class=\"muted\">" + fmtDate(r.CreatedAt) + "</span></td>" +
+        "<td><b>" + escapeHtml(r.CustomerName || "") + "</b><br>" + escapeHtml(r.CustomerMobile || "") + "</td>" +
+        "<td>" + escapeHtml(r.ServiceType || "-") + "<br>" + escapeHtml(r.RouteOrPackage || "-") + "</td>" +
+        "<td>" + fmtDate(r.TravelDate) + "<br>" + escapeHtml(r.Passengers || "-") + " passenger(s)</td>" +
+        "<td>" + escapeHtml(r.Message || "-") + "</td>" +
+        '<td><select id="rq-st-' + escapeHtml(r.RequestID) + '">' + stOpts + "</select>" + statusBadge(r.Status) + "</td>" +
+        '<td><select id="rq-ag-' + escapeHtml(r.RequestID) + '">' + userOptionsV3(r.AgentID || "", true, "Unassigned") + "</select></td>" +
+        '<td><input id="rq-inv-' + escapeHtml(r.RequestID) + '" value="' + escapeHtml(r.ConvertedInvoiceNumber || "") + '" placeholder="AHT01" style="min-width:90px"></td>' +
+        '<td><div class="actions"><button class="btn small" type="button" data-rq-save="' + escapeHtml(r.RequestID) + '">Save</button>' +
+        '<button class="btn gold small" type="button" data-rq-convert="' + escapeHtml(r.RequestID) + '">Convert</button>' +
+        telBtnV3(r.CustomerMobile) + waBtn(r.CustomerMobile, body) + "</div></td></tr>";
+    }).join("") + "</table>" +
+    '<p class="small muted" style="margin-top:10px"><b>Convert hint:</b> Convert dabane se New Booking form customer ke naam, mobile aur travel date ke saath prefill ho jata hai. PNR, ticket, supplier aur amounts bhar kar booking save karein, phir yahan invoice number likh kar status CONVERTED kar dein.</p>';
+  $("rqList").querySelectorAll("[data-rq-save]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-rq-save");
+      apiOrThrow("updateBookingRequest", {
+        RequestID:id, Status:$("rq-st-" + id).value,
+        AssignAgentID:$("rq-ag-" + id).value,
+        ConvertedInvoiceNumber:$("rq-inv-" + id).value.trim()
+      }).then(function(){ toast("Booking request update ho gayi"); loadBookingRequests(); })
+        .catch(function(e){ toast(e.message, true); });
+    });
+  });
+  $("rqList").querySelectorAll("[data-rq-convert]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var r = cacheRequests.filter(function(x){ return x.RequestID === btn.getAttribute("data-rq-convert"); })[0];
+      if(!r) return;
+      prefillNewBookingV3({
+        PassengerName:r.CustomerName, PassengerMobile:r.CustomerMobile,
+        TravelDate:String(r.TravelDate || "").slice(0,10),
+        Remarks:"Website booking request " + r.RequestID + ": " + (r.ServiceType || "") + " " +
+          (r.RouteOrPackage || "") + ", " + (r.Passengers || "") + " passenger(s). " + (r.Message || "")
+      });
+      toast("New Booking prefill ho gaya. Booking save karke Booking Requests mein invoice likh kar status CONVERTED kar dein.");
+    });
+  });
+}
+function prefillNewBookingV3(p){
+  showPage("new-booking");
+  var set = function(id, v){ if($(id)) $(id).value = v == null ? "" : v; };
+  set("bkPassenger", p.PassengerName); set("bkMobile", p.PassengerMobile);
+  set("bkDate", todayISO(0)); set("bkTravel", p.TravelDate || "");
+  if(p.SaleAmount) set("bkSale", p.SaleAmount);
+  set("bkRemarks", p.Remarks || "");
+  ["bkSale","bkNet"].forEach(function(id){ if($(id)) $(id).dispatchEvent(new Event("input")); });
+  if($("bkPNR")) $("bkPNR").focus();
+}
+
+/* ---------- V3: Leads ---------- */
+var cacheLeads = [];
+function leadDueV3(l){
+  var st = String(l.Status || "").toLowerCase();
+  if(st === "booked" || st === "lost") return false;
+  var d = String(l.FollowUpDate || "").slice(0,10);
+  return !!d && d <= todayISO(0);
+}
+function loadLeads(){
+  return loadUsersV3().then(function(){
+    if(isAdmin() && $("ldAgent")) $("ldAgent").innerHTML = userOptionsV3($("ldAgent").value, true, "Unassigned");
+    return apiOrThrow("getLeads", {});
+  }).then(function(data){
+    cacheLeads = asArray(data, ["leads","rows"]);
+    renderLeads();
+  }).catch(function(e){ $("ldList").innerHTML = serverErrorHtml(e.message); });
+}
+function renderLeads(){
+  var f = $("ldStatusFilter") ? $("ldStatusFilter").value : "";
+  var q = ($("ldSearch") ? $("ldSearch").value : "").trim().toLowerCase();
+  var todayOnly = $("ldTodayOnly") && $("ldTodayOnly").checked;
+  var rows = cacheLeads.filter(function(l){
+    if(f && String(l.Status) !== f) return false;
+    if(todayOnly && !leadDueV3(l)) return false;
+    if(q && (String(l.CustomerName || "") + " " + String(l.CustomerMobile || "") + " " + String(l.RouteOrPackage || "")).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  }).sort(function(a,b){
+    var da = leadDueV3(a) ? 0 : 1, db = leadDueV3(b) ? 0 : 1;
+    if(da !== db) return da - db;
+    return String(a.FollowUpDate || "9999").localeCompare(String(b.FollowUpDate || "9999"));
+  });
+  var dueCount = cacheLeads.filter(leadDueV3).length;
+  $("ldSummary").innerHTML = dueCount ?
+    '<div class="resultbox"><b>' + dueCount + ' lead(s) ki follow-up aaj due hai</b> - highlight wali rows pehle call/WhatsApp karein.</div>' : "";
+  if(!rows.length){ $("ldList").innerHTML = '<p class="muted">Koi lead nahi mili.</p>'; return; }
+  $("ldList").innerHTML = "<table><tr><th>Customer</th><th>Service / Route</th><th>Budget</th><th>Source</th><th>Follow-up</th><th>Status</th><th>Agent</th><th>Actions</th></tr>" +
+    rows.map(function(l){
+      var due = leadDueV3(l);
+      var body = "Assalam-o-Alaikum " + (l.CustomerName || "") + ", aap ki " + (l.ServiceType || "travel") +
+        " inquiry (" + (l.RouteOrPackage || "") + ") ke baray mein rabta kar rahe hain. Kya aap abhi booking karna chahenge?";
+      return '<tr' + (due ? ' class="row-due"' : "") + "><td><b>" + escapeHtml(l.CustomerName || "") + "</b><br>" +
+        escapeHtml(l.CustomerMobile || "") + (l.Remarks ? '<br><span class="muted">' + escapeHtml(l.Remarks) + "</span>" : "") + "</td>" +
+        "<td>" + escapeHtml(l.ServiceType || "-") + "<br>" + escapeHtml(l.RouteOrPackage || "-") + "</td>" +
+        "<td>" + (num(l.BudgetSAR) ? escapeHtml(money(l.BudgetSAR)) : "-") + "</td>" +
+        "<td>" + escapeHtml(l.Source || "-") + "</td>" +
+        "<td>" + fmtDate(l.FollowUpDate) + (due ? ' <span class="badge warn">Follow-up due</span>' : "") + "</td>" +
+        "<td>" + statusBadge(l.Status) + (l.ConvertedInvoiceNumber ? "<br>" + escapeHtml(l.ConvertedInvoiceNumber) : "") + "</td>" +
+        "<td>" + escapeHtml(l.AgentName || (l.AgentID ? l.AgentID : "Unassigned")) + "</td>" +
+        '<td><div class="actions">' + telBtnV3(l.CustomerMobile) + waBtn(l.CustomerMobile, body) +
+        '<button class="btn secondary small" type="button" data-lead-edit="' + escapeHtml(l.LeadID) + '">Edit</button>' +
+        '<button class="btn gold small" type="button" data-lead-convert="' + escapeHtml(l.LeadID) + '">Convert to Booking</button>' +
+        "</div></td></tr>";
+    }).join("") + "</table>";
+  $("ldList").querySelectorAll("[data-lead-edit]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var l = cacheLeads.filter(function(x){ return x.LeadID === btn.getAttribute("data-lead-edit"); })[0];
+      if(!l) return;
+      $("ldId").value = l.LeadID; $("ldName").value = l.CustomerName || ""; $("ldMobile").value = l.CustomerMobile || "";
+      $("ldService").value = l.ServiceType || "TICKET"; $("ldRoute").value = l.RouteOrPackage || "";
+      $("ldBudget").value = l.BudgetSAR || ""; $("ldSource").value = l.Source || "Walk-in";
+      $("ldFollowUp").value = String(l.FollowUpDate || "").slice(0,10); $("ldStatus").value = l.Status || "New";
+      if(isAdmin() && $("ldAgent")) $("ldAgent").value = l.AgentID || "";
+      $("ldConvertedInvoice").value = l.ConvertedInvoiceNumber || ""; $("ldRemarks").value = l.Remarks || "";
+      $("leadFormTitle").textContent = "Edit Lead";
+      window.scrollTo(0,0);
+    });
+  });
+  $("ldList").querySelectorAll("[data-lead-convert]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var l = cacheLeads.filter(function(x){ return x.LeadID === btn.getAttribute("data-lead-convert"); })[0];
+      if(!l) return;
+      prefillNewBookingV3({
+        PassengerName:l.CustomerName, PassengerMobile:l.CustomerMobile,
+        SaleAmount:num(l.BudgetSAR) || "",
+        Remarks:"Lead " + l.LeadID + ": " + (l.ServiceType || "") + " " + (l.RouteOrPackage || "") +
+          (l.Remarks ? ". " + l.Remarks : "")
+      });
+      toast("Lead se New Booking prefill ho gaya. PNR, ticket, supplier, travel date aur amounts bhar kar save karein, phir lead ko Booked karke invoice number likh dein.");
+    });
+  });
+}
+
+/* ---------- V3: Offers / Poster Maker ---------- */
+var cacheOffers = [];
+function offerFromFormV3(){
+  return {
+    OfferID:$("ofId").value || undefined,
+    Title:$("ofTitle").value.trim(), ServiceType:$("ofService").value,
+    RouteFrom:$("ofFrom").value.trim(), RouteTo:$("ofTo").value.trim(),
+    Airline:$("ofAirline").value.trim(), TravelDate:$("ofTravelDate").value,
+    PriceSAR:num($("ofPrice").value), OldPriceSAR:num($("ofOldPrice").value),
+    ValidUntil:$("ofValidUntil").value, Details:$("ofDetails").value.trim(),
+    Status:$("ofStatus").value
+  };
+}
+function offerRouteV3(o){
+  if(o.RouteFrom || o.RouteTo) return (o.RouteFrom || "") + (o.RouteFrom && o.RouteTo ? " to " : "") + (o.RouteTo || "");
+  return "";
+}
+function renderPosterPreviewV3(){
+  var o = offerFromFormV3();
+  var route = offerRouteV3(o);
+  $("posterPreview").innerHTML =
+    '<div class="poster"><div class="poster-company">ALHARBI TRAVEL</div>' +
+    '<div class="poster-sub">Office Jeddah &middot; Mob 0596665234</div>' +
+    '<div class="poster-rule"></div>' +
+    '<div class="poster-service">' + escapeHtml(o.ServiceType || "OFFER") + " OFFER</div>" +
+    '<div class="poster-title">' + escapeHtml(o.Title || "Special Offer") + "</div>" +
+    (route ? '<div class="poster-route">' + escapeHtml(route) + "</div>" : "") +
+    ((o.Airline || o.TravelDate) ? '<div class="poster-meta">' + escapeHtml([o.Airline, o.TravelDate ? fmtDate(o.TravelDate) : ""].filter(Boolean).join("  |  ")) + "</div>" : "") +
+    (num(o.OldPriceSAR) > num(o.PriceSAR) && num(o.PriceSAR) > 0 ?
+      '<div class="poster-old">' + escapeHtml(money(o.OldPriceSAR)) + "</div>" : "") +
+    '<div class="poster-price">' + (num(o.PriceSAR) ? escapeHtml(money(o.PriceSAR)) : "SAR -") + "</div>" +
+    (o.Details ? '<div class="poster-details">' + escapeHtml(o.Details) + "</div>" : "") +
+    (o.ValidUntil ? '<div class="poster-valid">Valid until ' + fmtDate(o.ValidUntil) + "</div>" : "") +
+    '<div class="poster-foot">Call / WhatsApp: 0596665234 &middot; Jeddah</div></div>';
+}
+function offerCaptionV3(o){
+  var lines = ["*" + (o.Title || "Special Offer") + "*", "ALHARBI TRAVEL - Jeddah"];
+  var route = offerRouteV3(o);
+  if(route) lines.push("Route: " + route);
+  if(o.Airline) lines.push("Airline: " + o.Airline);
+  if(o.TravelDate) lines.push("Travel Date: " + String(o.TravelDate).slice(0,10));
+  if(num(o.PriceSAR)) lines.push("Price: " + money(o.PriceSAR) +
+    (num(o.OldPriceSAR) > num(o.PriceSAR) ? " (was " + money(o.OldPriceSAR) + ")" : ""));
+  if(o.Details) lines.push(o.Details);
+  if(o.ValidUntil) lines.push("Valid until: " + String(o.ValidUntil).slice(0,10));
+  lines.push("", "Booking ke liye call/WhatsApp karein: 0596665234", "ALHARBI TRAVEL, Office Jeddah");
+  return lines.join("\n");
+}
+function wrapCanvasTextV3(ctx, text, x, y, maxWidth, lineHeight, maxLines){
+  var words = String(text || "").split(/\s+/).filter(Boolean), line = "", lines = 0;
+  for(var i = 0; i < words.length; i++){
+    var test = line ? line + " " + words[i] : words[i];
+    if(ctx.measureText(test).width > maxWidth && line){
+      ctx.fillText(line, x, y); y += lineHeight; lines++; line = words[i];
+      if(maxLines && lines >= maxLines) return y;
+    } else line = test;
+  }
+  if(line){ ctx.fillText(line, x, y); y += lineHeight; }
+  return y;
+}
+function downloadPosterPngV3(){
+  var o = offerFromFormV3();
+  var c = document.createElement("canvas"); c.width = 1080; c.height = 1080;
+  var x = c.getContext("2d");
+  x.fillStyle = "#064e3b"; x.fillRect(0,0,1080,1080);
+  x.fillStyle = "#faf6ec"; x.fillRect(36,36,1008,1008);
+  x.strokeStyle = "#c9a227"; x.lineWidth = 10; x.strokeRect(56,56,968,968);
+  x.textAlign = "center";
+  x.fillStyle = "#064e3b"; x.font = "800 72px Arial, sans-serif";
+  x.fillText("ALHARBI TRAVEL", 540, 160);
+  x.fillStyle = "#5f7267"; x.font = "600 34px Arial, sans-serif";
+  x.fillText("Office Jeddah  |  Mob 0596665234", 540, 212);
+  x.fillStyle = "#c9a227"; x.fillRect(340, 238, 400, 8);
+  x.fillStyle = "#047857"; x.font = "800 38px Arial, sans-serif";
+  x.fillText((o.ServiceType || "OFFER") + " OFFER", 540, 312);
+  x.fillStyle = "#064e3b"; x.font = "800 64px Arial, sans-serif";
+  var y = wrapCanvasTextV3(x, o.Title || "Special Offer", 540, 392, 880, 74, 3);
+  var route = offerRouteV3(o);
+  if(route){ x.fillStyle = "#1c2b24"; x.font = "700 48px Arial, sans-serif"; y = wrapCanvasTextV3(x, route, 540, y + 22, 880, 58, 2); }
+  var meta = [o.Airline, o.TravelDate ? String(o.TravelDate).slice(0,10) : ""].filter(Boolean).join("  |  ");
+  if(meta){ x.fillStyle = "#5f7267"; x.font = "600 36px Arial, sans-serif"; x.fillText(meta, 540, y + 18); y += 66; }
+  if(num(o.OldPriceSAR) > num(o.PriceSAR) && num(o.PriceSAR) > 0){
+    x.fillStyle = "#8a6108"; x.font = "600 42px Arial, sans-serif";
+    var oldText = money(o.OldPriceSAR);
+    x.fillText(oldText, 540, y + 30);
+    var w = x.measureText(oldText).width;
+    x.strokeStyle = "#b3261e"; x.lineWidth = 5;
+    x.beginPath(); x.moveTo(540 - w/2, y + 16); x.lineTo(540 + w/2, y + 16); x.stroke();
+    y += 58;
+  }
+  x.fillStyle = "#064e3b"; x.font = "800 96px Arial, sans-serif";
+  x.fillText(num(o.PriceSAR) ? money(o.PriceSAR) : "SAR -", 540, y + 92); y += 140;
+  if(o.Details){ x.fillStyle = "#1c2b24"; x.font = "400 34px Arial, sans-serif"; y = wrapCanvasTextV3(x, o.Details, 540, y + 10, 860, 44, 3); }
+  if(o.ValidUntil){ x.fillStyle = "#8a6108"; x.font = "700 34px Arial, sans-serif"; x.fillText("Valid until " + String(o.ValidUntil).slice(0,10), 540, Math.min(y + 30, 918)); }
+  x.fillStyle = "#064e3b"; x.fillRect(56, 946, 968, 78);
+  x.fillStyle = "#ffffff"; x.font = "800 40px Arial, sans-serif";
+  x.fillText("Call / WhatsApp: 0596665234  |  Jeddah", 540, 998);
+  var done = function(blob){
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "alharbi-offer-poster.png";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    toast("Poster PNG download ho gaya (1080x1080)");
+  };
+  if(c.toBlob) c.toBlob(done, "image/png");
+  else {
+    var a2 = document.createElement("a");
+    a2.href = c.toDataURL("image/png"); a2.download = "alharbi-offer-poster.png";
+    document.body.appendChild(a2); a2.click(); a2.remove();
+  }
+}
+function loadOffers(){
+  return apiOrThrow("getOffers", {}).then(function(data){
+    cacheOffers = asArray(data, ["offers","rows"]);
+    renderOffers();
+    renderPosterPreviewV3();
+  }).catch(function(e){ $("ofList").innerHTML = serverErrorHtml(e.message); });
+}
+function renderOffers(){
+  if(!cacheOffers.length){ $("ofList").innerHTML = '<p class="muted">Koi offer save nahi hai. Upar form se pehli offer banayein.</p>'; return; }
+  $("ofList").innerHTML = "<table><tr><th>Title</th><th>Route</th><th>Airline / Date</th><th>Price</th><th>Valid Until</th><th>Status</th><th>Actions</th></tr>" +
+    cacheOffers.map(function(o){
+      var active = String(o.Status).toUpperCase() === "ACTIVE";
+      return "<tr><td><b>" + escapeHtml(o.Title || "") + "</b><br><span class=\"muted\">" + escapeHtml(o.ServiceType || "") +
+        (o.Details ? " - " + escapeHtml(o.Details) : "") + "</span></td>" +
+        "<td>" + escapeHtml(offerRouteV3(o) || "-") + "</td>" +
+        "<td>" + escapeHtml(o.Airline || "-") + "<br>" + fmtDate(o.TravelDate) + "</td>" +
+        "<td><b>" + escapeHtml(money(o.PriceSAR)) + "</b>" +
+        (num(o.OldPriceSAR) > num(o.PriceSAR) ? '<br><span class="muted"><s>' + escapeHtml(money(o.OldPriceSAR)) + "</s></span>" : "") + "</td>" +
+        "<td>" + fmtDate(o.ValidUntil) + "</td><td>" + statusBadge(o.Status) + "</td>" +
+        '<td><div class="actions"><button class="btn secondary small" type="button" data-offer-edit="' + escapeHtml(o.OfferID) + '">Edit / Poster</button>' +
+        '<button class="btn ' + (active ? "danger" : "") + ' small" type="button" data-offer-toggle="' + escapeHtml(o.OfferID) + '">' +
+        (active ? "Deactivate" : "Activate") + "</button></div></td></tr>";
+    }).join("") + "</table>";
+  $("ofList").querySelectorAll("[data-offer-edit]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var o = cacheOffers.filter(function(x){ return x.OfferID === btn.getAttribute("data-offer-edit"); })[0];
+      if(!o) return;
+      $("ofId").value = o.OfferID; $("ofTitle").value = o.Title || ""; $("ofService").value = o.ServiceType || "TICKET";
+      $("ofFrom").value = o.RouteFrom || ""; $("ofTo").value = o.RouteTo || ""; $("ofAirline").value = o.Airline || "";
+      $("ofTravelDate").value = String(o.TravelDate || "").slice(0,10); $("ofPrice").value = o.PriceSAR || "";
+      $("ofOldPrice").value = o.OldPriceSAR || ""; $("ofValidUntil").value = String(o.ValidUntil || "").slice(0,10);
+      $("ofDetails").value = o.Details || ""; $("ofStatus").value = o.Status || "ACTIVE";
+      $("offerFormTitle").textContent = "Edit Offer / Poster Maker";
+      renderPosterPreviewV3(); window.scrollTo(0,0);
+    });
+  });
+  $("ofList").querySelectorAll("[data-offer-toggle]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var o = cacheOffers.filter(function(x){ return x.OfferID === btn.getAttribute("data-offer-toggle"); })[0];
+      if(!o) return;
+      var next = String(o.Status).toUpperCase() === "ACTIVE" ? "INACTIVE" : "ACTIVE";
+      apiOrThrow("saveOffer", Object.assign({}, o, { Status:next }))
+        .then(function(){ toast("Offer " + next.toLowerCase() + " ho gayi"); loadOffers(); })
+        .catch(function(e){ toast(e.message, true); });
+    });
+  });
+}
+
+/* ---------- V3: Supplier Statement Match ---------- */
+var lastStatementResult = null;
+function splitStatementLineV3(line, delim){
+  var out = [], cur = "", inQ = false;
+  for(var i = 0; i < line.length; i++){
+    var ch = line[i];
+    if(ch === '"'){
+      if(inQ && line[i+1] === '"'){ cur += '"'; i++; }
+      else inQ = !inQ;
+    } else if(ch === delim && !inQ){ out.push(cur.trim()); cur = ""; }
+    else cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+}
+function parseStatementV3(text){
+  var lines = String(text || "").split(/\r?\n/).filter(function(l){ return l.trim() !== ""; });
+  if(!lines.length) return { rows:[], detected:"", skipped:0 };
+  var first = lines[0];
+  var delim = first.indexOf("\t") >= 0 ? "\t" : (first.indexOf(";") >= 0 && first.indexOf(",") < 0 ? ";" : ",");
+  var headerCells = splitStatementLineV3(first, delim);
+  var norm = function(s){ return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); };
+  var map = { pnr:-1, ticket:-1, invoice:-1, amount:-1, passenger:-1 };
+  headerCells.forEach(function(h, idx){
+    var n = norm(h);
+    if(map.pnr < 0 && ["pnr","bookingref","bookingreference","recordlocator","reservationcode"].indexOf(n) >= 0) map.pnr = idx;
+    else if(map.ticket < 0 && ["ticket","ticketnumber","ticketno","eticket","eticketnumber","documentnumber"].indexOf(n) >= 0) map.ticket = idx;
+    else if(map.invoice < 0 && ["invoice","invoicenumber","invoiceno","inv","voucher","vouchernumber"].indexOf(n) >= 0) map.invoice = idx;
+    else if(map.amount < 0 && ["amount","net","netamount","debit","total","fare","payable","cost","supplieramount","value"].indexOf(n) >= 0) map.amount = idx;
+    else if(map.passenger < 0 && ["passenger","passengername","name","pax","customer","customername"].indexOf(n) >= 0) map.passenger = idx;
+  });
+  var hasHeader = map.pnr >= 0 || map.ticket >= 0 || map.invoice >= 0 || map.amount >= 0;
+  var detected;
+  if(hasHeader){
+    detected = "Header pehchana gaya: " + Object.keys(map).filter(function(k){ return map[k] >= 0; })
+      .map(function(k){ return k + " = column " + (map[k] + 1) + " (" + headerCells[map[k]] + ")"; }).join(", ") + ".";
+  } else {
+    map = { pnr:0, ticket:1, invoice:2, amount:3, passenger:4 };
+    detected = "Header nahi mila - tartib PNR, Ticket, Invoice, Amount, Passenger mani gayi hai.";
+  }
+  var rows = [], skipped = 0;
+  lines.slice(hasHeader ? 1 : 0).forEach(function(line){
+    var cells = splitStatementLineV3(line, delim);
+    var get = function(k){ return map[k] >= 0 && cells[map[k]] != null ? String(cells[map[k]]).trim() : ""; };
+    var amtText = get("amount").replace(/[^0-9.\-]/g, "");
+    var row = {
+      pnr:get("pnr").toUpperCase(), ticket:get("ticket"), invoice:get("invoice"),
+      amount:amtText === "" || amtText === "-" ? NaN : parseFloat(amtText),
+      passenger:get("passenger")
+    };
+    if(!row.pnr && !row.ticket && !row.invoice){ skipped++; return; }
+    if(isNaN(row.amount)){ skipped++; return; }
+    rows.push(row);
+  });
+  return { rows:rows, detected:detected, skipped:skipped };
+}
+function statementRowCellsV3(row, booking, extra){
+  row = row || {}; booking = booking || {};
+  return "<td>" + escapeHtml(row.pnr || booking.PNR || "-") + "</td>" +
+    "<td>" + escapeHtml(row.ticket || booking.TicketNumber || "-") + "</td>" +
+    "<td>" + escapeHtml(row.invoice || booking.InvoiceNumber || "-") + "</td>" +
+    "<td>" + escapeHtml(row.passenger || booking.PassengerName || "-") + "</td>" + (extra || "");
+}
+function renderStatementResultV3(res){
+  lastStatementResult = res || {};
+  var matched = asArray(res, ["matched"]);
+  var mismatched = asArray(res, ["mismatched"]);
+  var notInSystem = asArray(res, ["notInSystem"]);
+  var notInStatement = asArray(res, ["notInStatement"]);
+  var t = (res && res.totals) || {};
+  var html = '<div class="resultbox"><div class="kv">' +
+    "<div><span>Statement Total</span><b>" + escapeHtml(money(t.statementTotal)) + "</b></div>" +
+    "<div><span>Matched</span><b>" + escapeHtml(t.matchedCount != null ? t.matchedCount : matched.length) +
+      " (" + escapeHtml(money(t.matchedTotal)) + ")</b></div>" +
+    "<div><span>Amount Mismatch</span><b>" + escapeHtml(t.mismatchCount != null ? t.mismatchCount : mismatched.length) + "</b></div>" +
+    "<div><span>Not in System</span><b>" + escapeHtml(t.notInSystemCount != null ? t.notInSystemCount : notInSystem.length) + "</b></div>" +
+    "<div><span>Not in Statement</span><b>" + escapeHtml(t.notInStatementCount != null ? t.notInStatementCount : notInStatement.length) + "</b></div>" +
+    "</div></div>";
+  var section = function(title, inner){
+    return "<h3 style=\"margin-top:18px\">" + escapeHtml(title) + '</h3><div class="tablewrap">' + inner + "</div>";
+  };
+  html += section("Matched (" + matched.length + ")", !matched.length ? '<p class="muted">Koi matched row nahi.</p>' :
+    "<table><tr><th>PNR</th><th>Ticket</th><th>Invoice</th><th>Passenger</th><th>Statement Amount</th><th>System Net</th></tr>" +
+    matched.map(function(m){
+      var row = m.row || m, bk = m.booking || m;
+      return "<tr>" + statementRowCellsV3(row, bk,
+        "<td>" + escapeHtml(money(m.statementAmount != null ? m.statementAmount : row.amount)) + "</td>" +
+        "<td>" + escapeHtml(money(m.systemAmount != null ? m.systemAmount : bk.NetAmount)) + "</td>") + "</tr>";
+    }).join("") + "</table>");
+  html += section("Amount Mismatched (" + mismatched.length + ")", !mismatched.length ? '<p class="muted">Koi amount mismatch nahi.</p>' :
+    "<table><tr><th>PNR</th><th>Ticket</th><th>Invoice</th><th>Passenger</th><th>Statement Amount</th><th>System Net</th><th>Difference</th></tr>" +
+    mismatched.map(function(m){
+      var row = m.row || {}, bk = m.booking || {};
+      var diff = m.difference != null ? m.difference : num(m.statementAmount) - num(m.systemAmount);
+      return "<tr>" + statementRowCellsV3(row, bk,
+        "<td>" + escapeHtml(money(m.statementAmount)) + "</td><td>" + escapeHtml(money(m.systemAmount)) +
+        "</td><td><b>" + escapeHtml(money(diff)) + "</b></td>") + "</tr>";
+    }).join("") + "</table>");
+  html += section("Not in System (" + notInSystem.length + ")", !notInSystem.length ? '<p class="muted">Statement ki har row system mein mili.</p>' :
+    "<table><tr><th>PNR</th><th>Ticket</th><th>Invoice</th><th>Passenger</th><th>Statement Amount</th></tr>" +
+    notInSystem.map(function(r){
+      var row = r.row || r;
+      return "<tr>" + statementRowCellsV3(row, {}, "<td>" + escapeHtml(money(row.amount)) + "</td>") + "</tr>";
+    }).join("") + "</table>");
+  html += section("Not in Statement (" + notInStatement.length + ")", !notInStatement.length ? '<p class="muted">System ki har booking statement mein hai.</p>' :
+    "<table><tr><th>PNR</th><th>Ticket</th><th>Invoice</th><th>Passenger</th><th>System Net</th><th>Supplier</th></tr>" +
+    notInStatement.map(function(b){
+      var bk = b.booking || b;
+      return "<tr>" + statementRowCellsV3({}, bk,
+        "<td>" + escapeHtml(money(bk.NetAmount)) + "</td><td>" + escapeHtml(bk.SupplierName || "-") + "</td>") + "</tr>";
+    }).join("") + "</table>");
+  $("stResult").innerHTML = html;
+  $("stDownloadCsv").disabled = false;
+}
+function statementResultCsvV3(){
+  var res = lastStatementResult || {};
+  var rows = [["Section","PNR","Ticket","Invoice","Passenger","StatementAmount","SystemNetAmount","Difference"]];
+  asArray(res, ["matched"]).forEach(function(m){
+    var row = m.row || m, bk = m.booking || m;
+    rows.push(["Matched", row.pnr || bk.PNR || "", row.ticket || bk.TicketNumber || "", row.invoice || bk.InvoiceNumber || "",
+      row.passenger || bk.PassengerName || "", m.statementAmount != null ? m.statementAmount : row.amount,
+      m.systemAmount != null ? m.systemAmount : bk.NetAmount, 0]);
+  });
+  asArray(res, ["mismatched"]).forEach(function(m){
+    var row = m.row || {}, bk = m.booking || {};
+    rows.push(["Mismatched", row.pnr || bk.PNR || "", row.ticket || bk.TicketNumber || "", row.invoice || bk.InvoiceNumber || "",
+      row.passenger || bk.PassengerName || "", m.statementAmount, m.systemAmount, m.difference]);
+  });
+  asArray(res, ["notInSystem"]).forEach(function(r){
+    var row = r.row || r;
+    rows.push(["Not in System", row.pnr || "", row.ticket || "", row.invoice || "", row.passenger || "", row.amount, "", ""]);
+  });
+  asArray(res, ["notInStatement"]).forEach(function(b){
+    var bk = b.booking || b;
+    rows.push(["Not in Statement", bk.PNR || "", bk.TicketNumber || "", bk.InvoiceNumber || "", bk.PassengerName || "", "", bk.NetAmount, ""]);
+  });
+  return rows;
+}
+
+/* ---------- V3: PKR/SAR Calculator ---------- */
+function pkrCalcV3(){
+  var pkr = num($("pkrAmount").value), rate = num($("pkrRate").value);
+  var sar = rate > 0 ? round2V3(pkr / rate) : 0;
+  $("pkrSarResult").value = pkr && rate > 0 ? sar.toFixed(2) : "";
+  var sarIn = num($("pkrSarInput").value);
+  $("pkrReverseResult").value = sarIn && rate > 0 ? round2V3(sarIn * rate).toFixed(2) : "";
+  $("pkrResultBox").innerHTML = pkr && rate > 0 ?
+    '<div class="resultbox"><b>PKR ' + escapeHtml(pkr.toLocaleString("en-US",{minimumFractionDigits:2})) +
+    " = " + escapeHtml(money(sar)) + "</b> (rate: 1 SAR = PKR " + escapeHtml(rate) + ")</div>" : "";
+  return sar;
+}
+function loadPkrCalculator(){
+  return apiOrThrow("getSettings", {}).then(function(data){
+    var s = (data && data.settings) || data || {};
+    if(Array.isArray(s)){ var o = {}; s.forEach(function(r){ o[r.Key] = r.Value; }); s = o; }
+    if(!$("pkrRate").value) $("pkrRate").value = num(s.PKR_PER_SAR) || 74;
+    pkrCalcV3();
+  }).catch(function(){ if(!$("pkrRate").value) $("pkrRate").value = 74; pkrCalcV3(); });
+}
+
+/* ---------- V3: Attendance ---------- */
+var cacheAttendance = [];
+function loadAttendance(){
+  if(!$("attMonth").value) $("attMonth").value = todayISO(0).slice(0,7);
+  if(!$("attDate").value) $("attDate").value = todayISO(0);
+  return loadUsersV3().then(function(){
+    var selEl = $("attAgent");
+    var cur = selEl.value || myId();
+    selEl.innerHTML = userOptionsV3(cur, false);
+    selEl.value = cacheUsersV3.some(function(u){ return String(u.UserID) === String(cur); }) ? cur : (cacheUsersV3[0] ? cacheUsersV3[0].UserID : "");
+    selEl.disabled = !isAdmin();
+    return apiOrThrow("getAttendance", { month:$("attMonth").value, AgentID:selEl.value });
+  }).then(function(data){
+    cacheAttendance = asArray(data, ["attendance","rows","records"]);
+    renderAttendance(data);
+  }).catch(function(e){ $("attList").innerHTML = serverErrorHtml(e.message); });
+}
+function renderAttendance(data){
+  var month = $("attMonth").value || todayISO(0).slice(0,7);
+  var agentId = $("attAgent").value;
+  var mine = cacheAttendance.filter(function(r){
+    return String(r.Date || "").slice(0,7) === month && (!agentId || String(r.AgentID) === String(agentId));
+  });
+  var byDate = {};
+  mine.forEach(function(r){ byDate[String(r.Date).slice(0,10)] = r; });
+  var counts = { PRESENT:0, ABSENT:0, LEAVE:0, HALF_DAY:0 };
+  mine.forEach(function(r){ if(counts[String(r.Status).toUpperCase()] != null) counts[String(r.Status).toUpperCase()]++; });
+  $("attSummary").innerHTML = '<div class="grid cards">' +
+    statCard("Present", String(counts.PRESENT), month, "users") +
+    statCard("Absent", String(counts.ABSENT), month, "users") +
+    statCard("Leave", String(counts.LEAVE), month, "users") +
+    statCard("Half Day", String(counts.HALF_DAY), month, "users") + "</div>";
+  var dim = daysInMonthV3(month), rowsHtml = "";
+  for(var d = 1; d <= dim; d++){
+    var date = month + "-" + String(d).padStart(2,"0");
+    var rec = byDate[date];
+    var dayName = new Date(date + "T00:00:00").toLocaleDateString("en-GB", { weekday:"short" });
+    rowsHtml += "<tr><td>" + fmtDate(date) + " (" + escapeHtml(dayName) + ")</td>" +
+      "<td>" + (rec ? statusBadge(rec.Status) : '<span class="muted">Not marked</span>') + "</td>" +
+      "<td>" + escapeHtml(rec ? (rec.Remarks || "-") : "-") + "</td>" +
+      '<td><div class="actions">' +
+      ["PRESENT","ABSENT","LEAVE","HALF_DAY"].map(function(s){
+        return '<button class="btn secondary small" type="button" data-att-mark="' + date + "|" + s + '">' +
+          s.replace("_DAY","").replace("PRESENT","Present").replace("ABSENT","Absent").replace("LEAVE","Leave").replace("HALF","Half") + "</button>";
+      }).join("") + "</div></td></tr>";
+  }
+  $("attList").innerHTML = "<table><tr><th>Date</th><th>Status</th><th>Remarks</th><th>Mark</th></tr>" + rowsHtml + "</table>";
+  $("attList").querySelectorAll("[data-att-mark]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var parts = btn.getAttribute("data-att-mark").split("|");
+      markAttendanceV3(parts[0], parts[1], "");
+    });
+  });
+}
+function markAttendanceV3(date, status, remarks){
+  return apiOrThrow("markAttendance", {
+    Date:date, AgentID:isAdmin() ? $("attAgent").value : myId(), Status:status, Remarks:remarks || ""
+  }).then(function(){ toast("Attendance mark ho gayi: " + date + " " + status); loadAttendance(); })
+    .catch(function(e){ $("attError").textContent = e.message; toast(e.message, true); });
+}
+
+/* ---------- V3: Salary ---------- */
+var cacheSalaryRows = [];
+function salaryEarnedV3(r){
+  if(r.EarnedSalary != null) return num(r.EarnedSalary);
+  if(r.Earned != null) return num(r.Earned);
+  var basic = num(r.BasicSalary), dim = num(r.DaysInMonth || r.WorkingDays) || daysInMonthV3(r.Month || $("salMonth").value);
+  var marked = num(r.PresentDays) + num(r.AbsentDays) + num(r.LeaveDays) + num(r.HalfDays);
+  if(!marked) return basic;
+  return round2V3(basic * (num(r.PresentDays) + 0.5 * num(r.HalfDays) + num(r.LeaveDays)) / dim);
+}
+function loadSalary(){
+  if(!$("salMonth").value) $("salMonth").value = todayISO(0).slice(0,7);
+  if(!$("salPaidDate").value) $("salPaidDate").value = todayISO(0);
+  return apiOrThrow("getSalary", { month:$("salMonth").value }).then(function(data){
+    cacheSalaryRows = asArray(data, ["rows","salary","salaries","agents"]);
+    renderSalary();
+  }).catch(function(e){ $("salList").innerHTML = serverErrorHtml(e.message); });
+}
+function renderSalary(){
+  var selEl = $("salAgent");
+  selEl.innerHTML = cacheSalaryRows.map(function(r){
+    return '<option value="' + escapeHtml(r.AgentID) + '">' + escapeHtml(r.AgentName || r.AgentID) + "</option>";
+  }).join("");
+  selEl.disabled = !isAdmin() && cacheSalaryRows.length <= 1;
+  if(!cacheSalaryRows.length){ $("salList").innerHTML = '<p class="muted">Is mahine ka salary data nahi hai.</p>'; return; }
+  $("salList").innerHTML = "<table><tr><th>Agent</th><th>Basic</th><th>Present</th><th>Absent</th><th>Leave / Half</th><th>Earned</th><th>Deductions</th><th>Advance</th><th>Net</th><th>Paid</th><th>Status</th><th>Actions</th></tr>" +
+    cacheSalaryRows.map(function(r, i){
+      var earned = salaryEarnedV3(r);
+      var net = r.NetSalary != null ? num(r.NetSalary) : round2V3(earned - num(r.Deductions) - num(r.Advance));
+      return "<tr><td><b>" + escapeHtml(r.AgentName || r.AgentID) + "</b>" +
+        (r.Note ? '<br><span class="muted small">' + escapeHtml(r.Note) + "</span>" : "") + "</td>" +
+        "<td>" + escapeHtml(money(r.BasicSalary)) + "</td><td>" + escapeHtml(r.PresentDays || 0) + "</td>" +
+        "<td>" + escapeHtml(r.AbsentDays || 0) + "</td><td>" + escapeHtml(r.LeaveDays || 0) + " / " + escapeHtml(r.HalfDays || 0) + "</td>" +
+        "<td>" + escapeHtml(money(earned)) + "</td><td>" + escapeHtml(money(r.Deductions)) + "</td>" +
+        "<td>" + escapeHtml(money(r.Advance)) + "</td><td><b>" + escapeHtml(money(net)) + "</b></td>" +
+        "<td>" + escapeHtml(money(r.PaidAmount)) + "</td><td>" + statusBadge(r.Status || "PENDING") + "</td>" +
+        '<td><div class="actions"><button class="btn secondary small" type="button" data-sal-edit="' + i + '">Pay / Edit</button>' +
+        '<button class="btn secondary small" type="button" data-sal-slip="' + i + '">Print Slip</button></div></td></tr>';
+    }).join("") + "</table>";
+  $("salList").querySelectorAll("[data-sal-edit]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var r = cacheSalaryRows[num(btn.getAttribute("data-sal-edit"))]; if(!r) return;
+      $("salAgent").value = r.AgentID; $("salDeductions").value = r.Deductions || 0;
+      $("salAdvance").value = r.Advance || 0; $("salPaid").value = r.PaidAmount || 0;
+      $("salMethod").value = r.PaymentMethod || "CASH";
+      $("salPaidDate").value = String(r.PaidDate || todayISO(0)).slice(0,10);
+      $("salStatus").value = r.Status || "PENDING"; $("salRemarks").value = r.Remarks || "";
+      window.scrollTo(0, document.body.scrollHeight);
+    });
+  });
+  $("salList").querySelectorAll("[data-sal-slip]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var r = cacheSalaryRows[num(btn.getAttribute("data-sal-slip"))]; if(!r) return;
+      printSalarySlipV3(r);
+    });
+  });
+}
+function printSalarySlipV3(r){
+  var earned = salaryEarnedV3(r);
+  var net = r.NetSalary != null ? num(r.NetSalary) : round2V3(earned - num(r.Deductions) - num(r.Advance));
+  var row = function(k, v){ return "<tr><td>" + escapeHtml(k) + "</td><td style=\"text-align:right\"><b>" + escapeHtml(v) + "</b></td></tr>"; };
+  printHtml('<div id="invoiceSheet"><div class="inv-head"><div><div class="inv-company">ALHARBI TRAVEL</div>' +
+    "<div>Office Jeddah &middot; Mob 0596665234</div></div>" +
+    "<div><b>Salary Slip</b><br>Month: " + escapeHtml(r.Month || $("salMonth").value) + "</div></div>" +
+    "<p><b>Employee:</b> " + escapeHtml(r.AgentName || r.AgentID) + "</p>" +
+    "<table><tr><th>Detail</th><th style=\"text-align:right\">Amount / Days</th></tr>" +
+    row("Basic Salary", money(r.BasicSalary)) +
+    row("Present Days", String(r.PresentDays || 0)) +
+    row("Absent Days", String(r.AbsentDays || 0)) +
+    row("Leave Days", String(r.LeaveDays || 0)) +
+    row("Half Days", String(r.HalfDays || 0)) +
+    row("Earned Salary", money(earned)) +
+    row("Deductions", money(r.Deductions)) +
+    row("Advance", money(r.Advance)) +
+    row("Net Salary", money(net)) +
+    row("Paid Amount", money(r.PaidAmount)) +
+    row("Balance", money(net - num(r.PaidAmount))) +
+    row("Status", r.Status || "PENDING") +
+    "</table><p class=\"muted small\">Salary basis: Basic x (Present + 0.5 x Half + Leave) / days in month. Absent days unpaid.</p>" +
+    '<div class="inv-foot"><div>Employee Signature<br><br>__________________</div>' +
+    "<div>ALHARBI TRAVEL<br><br>__________________</div></div></div>");
+}
+
+/* ---------- V3: WhatsApp Templates ---------- */
+var cacheTemplates = [];
+function fillTemplateV3(body){
+  var vals = {
+    name:$("tplName").value.trim(), pnr:$("tplPnr").value.trim().toUpperCase(),
+    amount:$("tplAmount").value.trim(), date:$("tplDate").value,
+    invoice:$("tplInvoice").value.trim(), route:$("tplRoute").value.trim(),
+    mobile:$("tplMobile").value.trim()
+  };
+  var out = String(body || "");
+  Object.keys(vals).forEach(function(k){
+    out = out.split("{" + k + "}").join(vals[k] || "{" + k + "}");
+  });
+  return out;
+}
+function refreshTemplatePreviewV3(){
+  var t = cacheTemplates.filter(function(x){ return x.TemplateID === $("tplSelect").value; })[0];
+  var text = t ? fillTemplateV3(t.Body) : "";
+  $("tplPreview").value = text;
+  var numWa = waNumber($("tplMobile").value);
+  var btn = $("tplWaBtn");
+  if(numWa && text){ btn.href = "https://wa.me/" + numWa + "?text=" + encodeURIComponent(text); btn.style.opacity = "1"; }
+  else { btn.href = "#"; btn.style.opacity = ".5"; }
+}
+function loadTemplates(){
+  return apiOrThrow("getTemplates", {}).then(function(data){
+    cacheTemplates = asArray(data, ["templates","rows"]);
+    var active = cacheTemplates.filter(function(t){ return String(t.Status || "ACTIVE").toUpperCase() === "ACTIVE"; });
+    var cur = $("tplSelect").value;
+    $("tplSelect").innerHTML = active.map(function(t){
+      return '<option value="' + escapeHtml(t.TemplateID) + '">' + escapeHtml(t.Title) +
+        (t.Language ? " (" + escapeHtml(t.Language) + ")" : "") + "</option>";
+    }).join("") || '<option value="">Koi template nahi</option>';
+    if(cur && active.some(function(t){ return t.TemplateID === cur; })) $("tplSelect").value = cur;
+    renderTemplates();
+    refreshTemplatePreviewV3();
+  }).catch(function(e){ $("tplList").innerHTML = serverErrorHtml(e.message); });
+}
+function renderTemplates(){
+  if(!cacheTemplates.length){ $("tplList").innerHTML = '<p class="muted">Koi template nahi hai.</p>'; return; }
+  $("tplList").innerHTML = "<table><tr><th>Title</th><th>Category</th><th>Language</th><th>Body</th><th>Status</th>" +
+    (isAdmin() ? "<th>Actions</th>" : "") + "</tr>" +
+    cacheTemplates.map(function(t){
+      var active = String(t.Status || "ACTIVE").toUpperCase() === "ACTIVE";
+      return "<tr><td><b>" + escapeHtml(t.Title || "") + "</b></td><td>" + escapeHtml(t.Category || "-") + "</td>" +
+        "<td>" + escapeHtml(t.Language || "-") + "</td><td>" + escapeHtml(String(t.Body || "").slice(0,140)) + "</td>" +
+        "<td>" + statusBadge(t.Status || "ACTIVE") + "</td>" +
+        (isAdmin() ? '<td><div class="actions"><button class="btn secondary small" type="button" data-tpl-edit="' + escapeHtml(t.TemplateID) + '">Edit</button>' +
+          '<button class="btn ' + (active ? "danger" : "") + ' small" type="button" data-tpl-toggle="' + escapeHtml(t.TemplateID) + '">' +
+          (active ? "Deactivate" : "Activate") + "</button></div></td>" : "") + "</tr>";
+    }).join("") + "</table>";
+  if(!isAdmin()) return;
+  $("tplList").querySelectorAll("[data-tpl-edit]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var t = cacheTemplates.filter(function(x){ return x.TemplateID === btn.getAttribute("data-tpl-edit"); })[0];
+      if(!t || !$("tplForm")) return;
+      $("tplId").value = t.TemplateID; $("tplTitle").value = t.Title || "";
+      $("tplCategory").value = t.Category || ""; $("tplLanguage").value = t.Language || "Roman Urdu";
+      $("tplStatus").value = t.Status || "ACTIVE"; $("tplBody").value = t.Body || "";
+      $("tplFormTitle").textContent = "Edit Template (Admin)";
+      window.scrollTo(0,0);
+    });
+  });
+  $("tplList").querySelectorAll("[data-tpl-toggle]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var t = cacheTemplates.filter(function(x){ return x.TemplateID === btn.getAttribute("data-tpl-toggle"); })[0];
+      if(!t) return;
+      var next = String(t.Status || "ACTIVE").toUpperCase() === "ACTIVE" ? "INACTIVE" : "ACTIVE";
+      apiOrThrow("saveTemplate", Object.assign({}, t, { Status:next }))
+        .then(function(){ toast("Template " + next.toLowerCase() + " ho gaya"); loadTemplates(); })
+        .catch(function(e){ toast(e.message, true); });
+    });
+  });
+}
+
+/* ---------- V3: page loaders + form wiring ---------- */
+PAGE_LOADERS["booking-requests"] = loadBookingRequests;
+PAGE_LOADERS["leads"] = loadLeads;
+PAGE_LOADERS["offers"] = loadOffers;
+PAGE_LOADERS["statement-match"] = function(){ loadSuppliersIntoSelects(); };
+PAGE_LOADERS["pkr-calculator"] = loadPkrCalculator;
+PAGE_LOADERS["attendance"] = loadAttendance;
+PAGE_LOADERS["salary"] = loadSalary;
+PAGE_LOADERS["whatsapp-templates"] = loadTemplates;
+
+function wireV3Forms(){
+  /* Booking Requests */
+  if($("rqReload")) $("rqReload").addEventListener("click", loadBookingRequests);
+  if($("rqStatusFilter")) $("rqStatusFilter").addEventListener("change", renderBookingRequests);
+
+  /* Leads */
+  if($("ldFollowUp")) $("ldFollowUp").value = todayISO(0);
+  if($("leadForm")) $("leadForm").addEventListener("submit", function(ev){
+    ev.preventDefault(); $("ldError").textContent = "";
+    var data = {
+      LeadID:$("ldId").value || undefined, CustomerName:$("ldName").value.trim(),
+      CustomerMobile:$("ldMobile").value.trim(), ServiceType:$("ldService").value,
+      RouteOrPackage:$("ldRoute").value.trim(), BudgetSAR:num($("ldBudget").value),
+      Source:$("ldSource").value, FollowUpDate:$("ldFollowUp").value, Status:$("ldStatus").value,
+      ConvertedInvoiceNumber:$("ldConvertedInvoice").value.trim(), Remarks:$("ldRemarks").value.trim()
+    };
+    if(isAdmin() && $("ldAgent")) data.AgentID = $("ldAgent").value;
+    apiOrThrow("saveLead", data).then(function(){
+      toast("Lead save ho gayi"); ev.target.reset(); $("ldId").value = "";
+      $("ldFollowUp").value = todayISO(0); $("leadFormTitle").textContent = "Add Lead";
+      loadLeads();
+    }).catch(function(e){ $("ldError").textContent = e.message; });
+  });
+  if($("ldCancel")) $("ldCancel").addEventListener("click", function(){
+    $("leadForm").reset(); $("ldId").value = ""; $("ldFollowUp").value = todayISO(0);
+    $("leadFormTitle").textContent = "Add Lead";
+  });
+  ["ldStatusFilter","ldTodayOnly"].forEach(function(id){ if($(id)) $(id).addEventListener("change", renderLeads); });
+  if($("ldSearch")) $("ldSearch").addEventListener("input", debounce(renderLeads, 250));
+  if($("ldReload")) $("ldReload").addEventListener("click", loadLeads);
+
+  /* Offers / Poster */
+  ["ofTitle","ofService","ofFrom","ofTo","ofAirline","ofTravelDate","ofPrice","ofOldPrice","ofValidUntil","ofDetails","ofStatus"]
+    .forEach(function(id){
+      if($(id)){ $(id).addEventListener("input", renderPosterPreviewV3); $(id).addEventListener("change", renderPosterPreviewV3); }
+    });
+  if($("offerForm")) $("offerForm").addEventListener("submit", function(ev){
+    ev.preventDefault(); $("ofError").textContent = "";
+    apiOrThrow("saveOffer", offerFromFormV3()).then(function(){
+      toast("Offer save ho gayi - ACTIVE offer customer website par nazar aayegi");
+      loadOffers();
+    }).catch(function(e){ $("ofError").textContent = e.message; });
+  });
+  if($("ofCancel")) $("ofCancel").addEventListener("click", function(){
+    $("offerForm").reset(); $("ofId").value = ""; $("offerFormTitle").textContent = "Offers / Poster Maker";
+    renderPosterPreviewV3();
+  });
+  if($("ofDownloadPng")) $("ofDownloadPng").addEventListener("click", downloadPosterPngV3);
+  if($("ofCopyCaption")) $("ofCopyCaption").addEventListener("click", function(){
+    copyTextV3(offerCaptionV3(offerFromFormV3()), "WhatsApp caption copy ho gaya");
+  });
+  renderPosterPreviewV3();
+
+  /* Statement Match */
+  if($("stSampleBtn")) $("stSampleBtn").addEventListener("click", function(){
+    $("stText").value = "PNR,Ticket Number,Invoice,Net Amount,Passenger Name\n" +
+      "ABC123,0651234567890,AHT01,1200,Ahmed Raza\n" +
+      "XYZ789,2141234567891,AHT02,950,Fatima Noor\n" +
+      "EMR456,1761234567892,AHT03,2100,Bilal Hussain\n" +
+      "ZZZ999,0659999999999,AHT99,500,Unknown Passenger";
+    $("stDetect").textContent = "Sample statement load ho gayi (demo PNRs). Match Statement dabayein.";
+  });
+  if($("stFile")) $("stFile").addEventListener("change", function(){
+    var f = $("stFile").files && $("stFile").files[0];
+    if(!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      $("stText").value = String(reader.result || "");
+      var parsed = parseStatementV3($("stText").value);
+      $("stDetect").textContent = parsed.detected + " " + parsed.rows.length + " row(s) tayyar hain.";
+    };
+    reader.onerror = function(){ $("stError").textContent = "File parhi nahi ja saki."; };
+    reader.readAsText(f);
+  });
+  if($("stMatchBtn")) $("stMatchBtn").addEventListener("click", function(){
+    $("stError").textContent = "";
+    var parsed = parseStatementV3($("stText").value);
+    $("stDetect").textContent = parsed.detected +
+      (parsed.skipped ? " " + parsed.skipped + " row(s) skip huin (amount ya PNR/ticket/invoice missing)." : "");
+    if(!parsed.rows.length){ $("stError").textContent = "Statement mein koi valid row nahi mili. Header aur amounts check karein."; return; }
+    apiOrThrow("matchSupplierStatement", { rows:parsed.rows, supplierId:$("stSupplier").value || undefined })
+      .then(function(res){ renderStatementResultV3(res); toast("Statement match ho gayi"); })
+      .catch(function(e){ $("stError").textContent = e.message; $("stResult").innerHTML = serverErrorHtml(e.message); });
+  });
+  if($("stDownloadCsv")) $("stDownloadCsv").addEventListener("click", function(){
+    downloadCsv("supplier-statement-match.csv", statementResultCsvV3());
+  });
+
+  /* PKR Calculator */
+  ["pkrAmount","pkrRate","pkrSarInput"].forEach(function(id){
+    if($(id)) $(id).addEventListener("input", pkrCalcV3);
+  });
+  if($("pkrConvertBtn")) $("pkrConvertBtn").addEventListener("click", function(){
+    $("pkrError").textContent = "";
+    var pkr = num($("pkrAmount").value), rate = num($("pkrRate").value);
+    if(pkr <= 0 || rate <= 0){ $("pkrError").textContent = "PKR amount aur rate dono likhein."; return; }
+    apiOrThrow("convertCurrency", { amountPKR:pkr, rate:rate }).then(function(res){
+      var sar = res && res.amountSAR != null ? num(res.amountSAR) : pkrCalcV3();
+      $("pkrSarResult").value = sar.toFixed(2);
+      $("pkrResultBox").innerHTML = '<div class="resultbox"><b>PKR ' +
+        escapeHtml(pkr.toLocaleString("en-US",{minimumFractionDigits:2})) + " = " + escapeHtml(money(sar)) +
+        "</b> (rate: 1 SAR = PKR " + escapeHtml(res && res.rate != null ? res.rate : rate) + ")</div>";
+    }).catch(function(e){ $("pkrError").textContent = e.message; });
+  });
+  if($("pkrSaveRateBtn")) $("pkrSaveRateBtn").addEventListener("click", function(){
+    var rate = num($("pkrRate").value);
+    if(rate <= 0){ $("pkrError").textContent = "Rate 0 se zyada hona chahiye."; return; }
+    apiOrThrow("updateSettings", { settings:{ PKR_PER_SAR:String(rate) } })
+      .then(function(){ toast("PKR rate settings mein save ho gaya: 1 SAR = PKR " + rate); })
+      .catch(function(e){ $("pkrError").textContent = e.message; });
+  });
+  if($("pkrGoPayments")) $("pkrGoPayments").addEventListener("click", function(){
+    showPage("customer-payments");
+    if($("cpCurrency")){ $("cpCurrency").value = "PKR"; $("cpCurrency").dispatchEvent(new Event("change")); }
+    if($("cpRate") && $("pkrRate").value) $("cpRate").value = $("pkrRate").value;
+    if($("cpAmount") && $("pkrAmount").value) $("cpAmount").value = $("pkrAmount").value;
+    if(typeof window.__cpRefreshCurrency === "function") window.__cpRefreshCurrency();
+    toast("Customer Payments: booking search karein, Currency PKR hai - SAR equivalent khud bhar jayega.");
+  });
+
+  /* Attendance */
+  if($("attMonth")) $("attMonth").value = todayISO(0).slice(0,7);
+  if($("attDate")) $("attDate").value = todayISO(0);
+  if($("attReload")) $("attReload").addEventListener("click", loadAttendance);
+  if($("attMonth")) $("attMonth").addEventListener("change", loadAttendance);
+  if($("attAgent")) $("attAgent").addEventListener("change", loadAttendance);
+  if($("attForm")) $("attForm").addEventListener("submit", function(ev){
+    ev.preventDefault(); $("attError").textContent = "";
+    markAttendanceV3($("attDate").value, $("attStatus").value, $("attRemarks").value.trim());
+  });
+
+  /* Salary */
+  if($("salMonth")) $("salMonth").value = todayISO(0).slice(0,7);
+  if($("salPaidDate")) $("salPaidDate").value = todayISO(0);
+  if($("salReload")) $("salReload").addEventListener("click", loadSalary);
+  if($("salMonth")) $("salMonth").addEventListener("change", loadSalary);
+  if($("salForm")) $("salForm").addEventListener("submit", function(ev){
+    ev.preventDefault(); $("salError").textContent = "";
+    apiOrThrow("saveSalary", {
+      month:$("salMonth").value, Month:$("salMonth").value, AgentID:$("salAgent").value,
+      Deductions:num($("salDeductions").value), Advance:num($("salAdvance").value),
+      PaidAmount:num($("salPaid").value), PaymentMethod:$("salMethod").value,
+      PaidDate:$("salPaidDate").value, Status:$("salStatus").value,
+      Remarks:$("salRemarks").value.trim(), recordExpense:$("salRecordExpense").checked
+    }).then(function(){ toast("Salary save ho gayi"); loadSalary(); })
+      .catch(function(e){ $("salError").textContent = e.message; });
+  });
+
+  /* WhatsApp Templates */
+  ["tplName","tplPnr","tplAmount","tplDate","tplInvoice","tplRoute","tplMobile"].forEach(function(id){
+    if($(id)) $(id).addEventListener("input", refreshTemplatePreviewV3);
+  });
+  if($("tplSelect")) $("tplSelect").addEventListener("change", refreshTemplatePreviewV3);
+  if($("tplCopyBtn")) $("tplCopyBtn").addEventListener("click", function(){
+    if(!$("tplPreview").value){ toast("Pehle template chunein", true); return; }
+    copyTextV3($("tplPreview").value, "Message copy ho gaya");
+  });
+  if($("tplWaBtn")) $("tplWaBtn").addEventListener("click", function(ev){
+    if($("tplWaBtn").getAttribute("href") === "#"){
+      ev.preventDefault();
+      toast("Customer mobile number likhein, phir WhatsApp khule ga", true);
+    }
+  });
+  var tplFillFromBooking = function(b){
+    $("tplName").value = b.PassengerName || ""; $("tplPnr").value = b.PNR || "";
+    $("tplAmount").value = money(num(b.CustomerPending) > 0 ? b.CustomerPending : b.SaleAmount);
+    $("tplDate").value = String(b.TravelDate || "").slice(0,10);
+    $("tplInvoice").value = b.InvoiceNumber || "";
+    $("tplRoute").value = b.Airline || ""; $("tplMobile").value = b.PassengerMobile || "";
+    refreshTemplatePreviewV3();
+  };
+  var tplSearch = function(){
+    var q = $("tplSearch").value.trim(); if(!q) return;
+    apiOrThrow("quickSearch", { query:q }).then(function(data){
+      var rows = asArray(data, ["results","bookings"]);
+      if(!rows.length){ $("tplSearchResult").innerHTML = notFoundHtml(); return; }
+      if(rows.length === 1){ $("tplSearchResult").innerHTML = ""; tplFillFromBooking(rows[0]); toast("Booking fields bhar diye gaye"); return; }
+      $("tplSearchResult").innerHTML = pickListHtml(rows, "data-pick-tpl");
+      $("tplSearchResult").querySelectorAll("[data-pick-tpl]").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          var b = rows.filter(function(x){ return x.InvoiceNumber === btn.getAttribute("data-pick-tpl"); })[0];
+          $("tplSearchResult").innerHTML = "";
+          if(b) tplFillFromBooking(b);
+        });
+      });
+    }).catch(function(e){ $("tplSearchResult").innerHTML = serverErrorHtml(e.message); });
+  };
+  if($("tplSearchBtn")) $("tplSearchBtn").addEventListener("click", tplSearch);
+  if($("tplSearch")) $("tplSearch").addEventListener("keydown", function(ev){
+    if(ev.key === "Enter"){ ev.preventDefault(); tplSearch(); }
+  });
+  if($("tplForm")) $("tplForm").addEventListener("submit", function(ev){
+    ev.preventDefault(); $("tplError").textContent = "";
+    apiOrThrow("saveTemplate", {
+      TemplateID:$("tplId").value || undefined, Title:$("tplTitle").value.trim(),
+      Category:$("tplCategory").value.trim(), Language:$("tplLanguage").value,
+      Body:$("tplBody").value, Status:$("tplStatus").value
+    }).then(function(){
+      toast("Template save ho gaya"); ev.target.reset(); $("tplId").value = "";
+      $("tplFormTitle").textContent = "Add Template (Admin)"; loadTemplates();
+    }).catch(function(e){ $("tplError").textContent = e.message; });
+  });
+  if($("tplCancel")) $("tplCancel").addEventListener("click", function(){
+    $("tplForm").reset(); $("tplId").value = ""; $("tplFormTitle").textContent = "Add Template (Admin)";
+  });
+
+  /* Settings: daily summary */
+  if($("sendSummaryBtn")) $("sendSummaryBtn").addEventListener("click", function(){
+    var box = $("summaryResult");
+    box.innerHTML = '<p class="muted">Summary ban rahi hai...</p>';
+    apiOrThrow("sendDailySummaryNow", {}).then(function(res){
+      var sent = res && res.sent;
+      var note = sent ? "Daily summary admin email par bhej di gayi." :
+        "Summary email nahi bheji gayi" + (res && res.reason ? ": " + res.reason : ".");
+      box.innerHTML = '<div class="resultbox"><b>' + escapeHtml(note) + "</b>" +
+        (res && res.summary ? '<pre class="prewrap">' + escapeHtml(res.summary) + "</pre>" : "") + "</div>";
+      toast(note, !sent && !DEMO_MODE);
+    }).catch(function(e){ box.innerHTML = serverErrorHtml(e.message); });
+  });
+}
+
+/* ============================ V3 demo API (sample data only) ============================ */
+function ensureDemoV3(){
+  if(!DB || DB.offers) return;
+  DB.offers = [
+    { OfferID:"OF1", Title:"Jeddah to Lahore Special Fare", ServiceType:"TICKET", RouteFrom:"Jeddah", RouteTo:"Lahore",
+      Airline:"Saudia (Saudi Arabian Airlines)", TravelDate:todayISO(14), PriceSAR:1250, OldPriceSAR:1450,
+      ValidUntil:todayISO(7), Details:"Sample offer - edit in ERP. 30kg baggage included (demo).",
+      Status:"ACTIVE", AgentID:"U1", CreatedAt:todayISO(-2), UpdatedAt:todayISO(-2) },
+    { OfferID:"OF2", Title:"14 Days Umrah Package", ServiceType:"UMRAH", RouteFrom:"Jeddah", RouteTo:"Makkah + Madinah",
+      Airline:"", TravelDate:todayISO(21), PriceSAR:3650, OldPriceSAR:4200, ValidUntil:todayISO(14),
+      Details:"Sample offer - edit in ERP. Hotel Makkah + Madinah, transport, visa (demo).",
+      Status:"ACTIVE", AgentID:"U2", CreatedAt:todayISO(-1), UpdatedAt:todayISO(-1) },
+    { OfferID:"OF3", Title:"Jeddah to Karachi Promo", ServiceType:"TICKET", RouteFrom:"Jeddah", RouteTo:"Karachi",
+      Airline:"Pakistan International Airlines (PIA)", TravelDate:todayISO(18), PriceSAR:980, OldPriceSAR:1150,
+      ValidUntil:todayISO(10), Details:"Sample offer - edit in ERP. Limited seats (demo).",
+      Status:"ACTIVE", AgentID:"U3", CreatedAt:todayISO(0), UpdatedAt:todayISO(0) }
+  ];
+  DB.leads = [
+    { LeadID:"LD1", CustomerName:"Haji Muhammad (Demo)", CustomerMobile:"0503334444", ServiceType:"UMRAH",
+      RouteOrPackage:"14 din Umrah package", BudgetSAR:3650, Source:"Website", FollowUpDate:todayISO(0),
+      Status:"New", AgentID:"", AgentName:"", Remarks:"Website se aayi lead (demo)", ConvertedInvoiceNumber:"",
+      CreatedAt:todayISO(0), UpdatedAt:todayISO(0) },
+    { LeadID:"LD2", CustomerName:"Ahmed Raza", CustomerMobile:"0501234567", ServiceType:"TICKET",
+      RouteOrPackage:"Jeddah to Lahore", BudgetSAR:1450, Source:"WhatsApp", FollowUpDate:todayISO(0),
+      Status:"Quoted", AgentID:"U2", AgentName:"Demo Agent", Remarks:"Fare quote bhej diya (demo)",
+      ConvertedInvoiceNumber:"", CreatedAt:todayISO(-1), UpdatedAt:todayISO(-1) },
+    { LeadID:"LD3", CustomerName:"Fatima Noor", CustomerMobile:"0507654321", ServiceType:"TICKET",
+      RouteOrPackage:"Jeddah to Islamabad return", BudgetSAR:1100, Source:"Phone", FollowUpDate:todayISO(-1),
+      Status:"Contacted", AgentID:"U3", AgentName:"Sara Khan (Demo)", Remarks:"Kal follow-up tha (demo)",
+      ConvertedInvoiceNumber:"", CreatedAt:todayISO(-3), UpdatedAt:todayISO(-2) },
+    { LeadID:"LD4", CustomerName:"Usman Ali", CustomerMobile:"0573334455", ServiceType:"TICKET",
+      RouteOrPackage:"Jeddah to Lahore one way", BudgetSAR:850, Source:"Walk-in", FollowUpDate:todayISO(3),
+      Status:"Interested", AgentID:"U2", AgentName:"Demo Agent", Remarks:"", ConvertedInvoiceNumber:"",
+      CreatedAt:todayISO(-2), UpdatedAt:todayISO(-2) },
+    { LeadID:"LD5", CustomerName:"Hira Shahid", CustomerMobile:"0584445566", ServiceType:"TICKET",
+      RouteOrPackage:"Jeddah to Dubai", BudgetSAR:800, Source:"Referral", FollowUpDate:todayISO(-5),
+      Status:"Booked", AgentID:"U3", AgentName:"Sara Khan (Demo)", Remarks:"Booking ho gayi (demo)",
+      ConvertedInvoiceNumber:"AHT06", CreatedAt:todayISO(-8), UpdatedAt:todayISO(-5) }
+  ];
+  DB.bookingRequests = [
+    { RequestID:"RQ1", CustomerName:"Haji Muhammad (Demo)", CustomerMobile:"0503334444", ServiceType:"UMRAH",
+      RouteOrPackage:"14 din Umrah package", TravelDate:todayISO(21), Passengers:2,
+      Message:"Makkah hotel Haram ke qareeb chahiye (demo request).", Status:"NEW", LeadID:"LD1",
+      ConvertedInvoiceNumber:"", CreatedAt:todayISO(0), UpdatedAt:todayISO(0) },
+    { RequestID:"RQ2", CustomerName:"Bilal Hussain", CustomerMobile:"0551112233", ServiceType:"TICKET",
+      RouteOrPackage:"Jeddah to Lahore", TravelDate:todayISO(14), Passengers:1,
+      Message:"Sab se sasta fare bata dein (demo request).", Status:"CONTACTED", LeadID:"LD2",
+      ConvertedInvoiceNumber:"", CreatedAt:todayISO(-1), UpdatedAt:todayISO(-1) },
+    { RequestID:"RQ3", CustomerName:"Maryam Tariq", CustomerMobile:"0562223344", ServiceType:"VISA",
+      RouteOrPackage:"Visit visa", TravelDate:todayISO(30), Passengers:3,
+      Message:"Family visit visa ki tafseel chahiye (demo request).", Status:"DONE", LeadID:"",
+      ConvertedInvoiceNumber:"", CreatedAt:todayISO(-4), UpdatedAt:todayISO(-3) }
+  ];
+  DB.templates = [
+    { TemplateID:"TP1", Title:"Fare Quote (Roman Urdu)", Category:"Quote", Language:"Roman Urdu", Status:"ACTIVE",
+      Body:"Assalam-o-Alaikum {name},\nAap ke route {route} ka fare {amount} hai. Travel date: {date}.\nSeats limited hain, booking confirm karne ke liye reply karein.\nALHARBI TRAVEL, Jeddah - 0596665234",
+      CreatedAt:todayISO(-30), UpdatedAt:todayISO(-30) },
+    { TemplateID:"TP2", Title:"Fare Quote (English)", Category:"Quote", Language:"English", Status:"ACTIVE",
+      Body:"Assalam-o-Alaikum {name},\nThe fare for {route} is {amount}. Travel date: {date}.\nSeats are limited, please reply to confirm your booking.\nALHARBI TRAVEL, Jeddah - 0596665234",
+      CreatedAt:todayISO(-30), UpdatedAt:todayISO(-30) },
+    { TemplateID:"TP3", Title:"Pending Payment Reminder", Category:"Payment", Language:"Roman Urdu", Status:"ACTIVE",
+      Body:"Assalam-o-Alaikum {name},\nAap ki booking {invoice} (PNR {pnr}) ka baqi balance {amount} hai. Meharbani karke jald ada kar dein.\nShukriya.\nALHARBI TRAVEL, Jeddah - 0596665234",
+      CreatedAt:todayISO(-30), UpdatedAt:todayISO(-30) },
+    { TemplateID:"TP4", Title:"Flight Reminder", Category:"Flight", Language:"Roman Urdu", Status:"ACTIVE",
+      Body:"Assalam-o-Alaikum {name},\nYaad dehani: aap ki flight {date} ko hai. PNR: {pnr}, Invoice: {invoice}.\nAirport par kam az kam 3 ghante pehle pohanch jayein.\nALHARBI TRAVEL, Jeddah - 0596665234",
+      CreatedAt:todayISO(-30), UpdatedAt:todayISO(-30) },
+    { TemplateID:"TP5", Title:"Payment Receipt", Category:"Payment", Language:"Roman Urdu", Status:"ACTIVE",
+      Body:"Assalam-o-Alaikum {name},\nAap ki payment {amount} mil gayi hai. Invoice: {invoice}, PNR: {pnr}.\nShukriya.\nALHARBI TRAVEL, Jeddah - 0596665234",
+      CreatedAt:todayISO(-30), UpdatedAt:todayISO(-30) },
+    { TemplateID:"TP6", Title:"Umrah Offer", Category:"Offer", Language:"Roman Urdu", Status:"ACTIVE",
+      Body:"Assalam-o-Alaikum {name},\nHamara Umrah package {route} sirf {amount} mein dastiyab hai. Travel date: {date}.\nTafseel ke liye reply karein.\nALHARBI TRAVEL, Jeddah - 0596665234",
+      CreatedAt:todayISO(-30), UpdatedAt:todayISO(-30) },
+    { TemplateID:"TP7", Title:"Booking Confirmed", Category:"Booking", Language:"Roman Urdu", Status:"ACTIVE",
+      Body:"Assalam-o-Alaikum {name},\nAap ki booking confirm ho gayi hai. Invoice: {invoice}, PNR: {pnr}, Route: {route}, Travel date: {date}, Total: {amount}.\nALHARBI TRAVEL, Jeddah - 0596665234",
+      CreatedAt:todayISO(-30), UpdatedAt:todayISO(-30) },
+    { TemplateID:"TP8", Title:"Eid Greeting", Category:"Greeting", Language:"Roman Urdu", Status:"ACTIVE",
+      Body:"Assalam-o-Alaikum {name},\nAap ko aur aap ke ghar walon ko Eid Mubarak. Allah aap ki ibadat qabool farmaye.\nALHARBI TRAVEL, Jeddah - 0596665234",
+      CreatedAt:todayISO(-30), UpdatedAt:todayISO(-30) }
+  ];
+  DB.attendance = [];
+  var month = todayISO(0).slice(0,7), todayDay = num(todayISO(0).slice(8,10));
+  [["U2","Demo Agent"],["U3","Sara Khan (Demo)"]].forEach(function(pair, ui){
+    for(var d = 1; d <= todayDay; d++){
+      var date = month + "-" + String(d).padStart(2,"0");
+      var dow = new Date(date + "T00:00:00").getDay();
+      if(dow === 5) continue; /* Friday off in demo sample */
+      var status = "PRESENT";
+      if(ui === 0 && d === 3) status = "ABSENT";
+      if(ui === 0 && d === 7) status = "HALF_DAY";
+      if(ui === 1 && d === 4) status = "LEAVE";
+      if(ui === 1 && d === 9) status = "ABSENT";
+      DB.attendance.push({ AttendanceID:"AT" + pair[0] + "-" + d, Date:date, AgentID:pair[0], AgentName:pair[1],
+        Status:status, CheckInTime:"09:00", Remarks:"Demo sample", MarkedBy:"Admin (Demo)",
+        CreatedAt:date, UpdatedAt:date });
+    }
+  });
+  DB.salaries = [];
+  DB.seq.offer = 10; DB.seq.lead = 10; DB.seq.request = 10;
+  DB.seq.template = 10; DB.seq.attendance = 100; DB.seq.salary = 10;
+}
+function demoSalaryRowsV3(month){
+  ensureDemoV3();
+  var dim = daysInMonthV3(month);
+  var users = DB.users.filter(function(u){
+    return String(u.Status).toUpperCase() === "ACTIVE" && (isAdmin() || u.UserID === myId());
+  });
+  return users.map(function(u){
+    var rows = DB.attendance.filter(function(r){
+      return r.AgentID === u.UserID && String(r.Date).slice(0,7) === month;
+    });
+    var count = function(s){ return rows.filter(function(r){ return String(r.Status).toUpperCase() === s; }).length; };
+    var present = count("PRESENT"), absent = count("ABSENT"), leave = count("LEAVE"), half = count("HALF_DAY");
+    var basic = num(u.BasicSalary);
+    var marked = present + absent + leave + half;
+    var earned = marked ? round2V3(basic * (present + 0.5 * half + leave) / dim) : basic;
+    var saved = DB.salaries.filter(function(s){ return s.Month === month && s.AgentID === u.UserID; })[0] || {};
+    var deductions = num(saved.Deductions), advance = num(saved.Advance);
+    return {
+      SalaryID:saved.SalaryID || "", Month:month, AgentID:u.UserID, AgentName:u.FullName,
+      BasicSalary:basic, PresentDays:present, AbsentDays:absent, LeaveDays:leave, HalfDays:half,
+      WorkingDays:dim, DaysInMonth:dim, EarnedSalary:earned, Earned:earned,
+      Deductions:deductions, Advance:advance, NetSalary:round2V3(earned - deductions - advance),
+      PaidAmount:num(saved.PaidAmount), PaymentMethod:saved.PaymentMethod || "CASH",
+      PaidDate:saved.PaidDate || "", Status:saved.Status || "PENDING", Remarks:saved.Remarks || "",
+      Note: marked ? "" : "Attendance mark nahi hai - full basic ginna gaya hai (demo rule)."
+    };
+  });
+}
+function demoDailySummaryV3(){
+  ensureDemoV3();
+  var today = todayISO(0);
+  var todays = DB.bookings.map(demoRecalc).filter(function(b){ return String(b.BookingDate).slice(0,10) === today; });
+  var sum = function(list, f){ return list.reduce(function(s,x){ return s + num(f(x)); }, 0); };
+  var paysToday = DB.customerPayments.filter(function(p){ return String(p.PaymentDate).slice(0,10) === today; });
+  var pending = DB.bookings.map(demoRecalc).filter(function(b){ return num(b.CustomerPending) > 0; })
+    .sort(function(a,b){ return num(b.CustomerPending) - num(a.CustomerPending); });
+  var flightsOn = function(date){
+    return DB.bookings.filter(function(b){ return String(b.TravelDate).slice(0,10) === date; })
+      .map(function(b){ return "  - " + b.PassengerName + " (" + b.InvoiceNumber + ", PNR " + b.PNR + ")"; });
+  };
+  var lines = [
+    "ALHARBI TRAVEL - Daily Summary (DEMO SAMPLE)",
+    "Date: " + today,
+    "Today bookings: " + todays.length + " | Sales: " + money(sum(todays, function(b){ return b.SaleAmount; })) +
+      " | Profit: " + money(sum(todays, function(b){ return b.Profit; })),
+    "Received today: Cash " + money(sum(paysToday.filter(function(p){ return p.PaymentMethod === "CASH"; }), function(p){ return p.Amount; })) +
+      " | Bank " + money(sum(paysToday.filter(function(p){ return p.PaymentMethod === "BANK"; }), function(p){ return p.Amount; })),
+    "Total pending: " + money(sum(pending, function(b){ return b.CustomerPending; })) + " (" + pending.length + " bookings)",
+    "Top pending:"
+  ];
+  pending.slice(0,5).forEach(function(b){
+    lines.push("  - " + b.PassengerName + " " + b.InvoiceNumber + ": " + money(b.CustomerPending));
+  });
+  lines.push("Flights tomorrow (" + todayISO(1) + "):");
+  lines = lines.concat(flightsOn(todayISO(1)).length ? flightsOn(todayISO(1)) : ["  - None"]);
+  lines.push("Flights in 2 days (" + todayISO(2) + "):");
+  lines = lines.concat(flightsOn(todayISO(2)).length ? flightsOn(todayISO(2)) : ["  - None"]);
+  lines.push("New leads today: " + DB.leads.filter(function(l){ return String(l.CreatedAt).slice(0,10) === today; }).length +
+    " | New booking requests today: " + DB.bookingRequests.filter(function(r){ return String(r.CreatedAt).slice(0,10) === today; }).length);
+  var dueAlerts = 0;
+  try{ dueAlerts = (demoApiV2("getSupplierDueAlerts", {}).alerts || []).length; }catch(e){}
+  lines.push("Supplier due alerts: " + dueAlerts);
+  lines.push("ALHARBI TRAVEL, Jeddah - 0596665234");
+  return lines.join("\n");
+}
+function demoApiV3(action, d){
+  ensureDemoV3();
+  switch(action){
+    case "getOffers": return { offers:DB.offers.slice() };
+    case "getPublicOffers": {
+      var today = todayISO(0);
+      return {
+        offers:DB.offers.filter(function(o){
+          return String(o.Status).toUpperCase() === "ACTIVE" &&
+            (!o.ValidUntil || String(o.ValidUntil).slice(0,10) >= today);
+        }).map(function(o){
+          return { OfferID:o.OfferID, Title:o.Title, ServiceType:o.ServiceType, RouteFrom:o.RouteFrom,
+            RouteTo:o.RouteTo, Airline:o.Airline, TravelDate:o.TravelDate, PriceSAR:o.PriceSAR,
+            OldPriceSAR:o.OldPriceSAR, ValidUntil:o.ValidUntil, Details:o.Details };
+        }),
+        company:"ALHARBI TRAVEL", mobile:"0596665234", whatsapp:"966596665234", office:"Jeddah"
+      };
+    }
+    case "saveOffer": {
+      if(!String(d.Title || "").trim()) throw new Error("Offer title lazmi hai");
+      if(num(d.PriceSAR) <= 0) throw new Error("Offer price 0 se zyada honi chahiye");
+      var existing = d.OfferID ? DB.offers.filter(function(o){ return o.OfferID === d.OfferID; })[0] : null;
+      if(existing && !isAdmin() && existing.AgentID && existing.AgentID !== myId())
+        throw new Error("Sirf apni offer edit kar sakte hain, ya admin se rabta karein");
+      if(existing){
+        Object.assign(existing, d, { PriceSAR:num(d.PriceSAR), OldPriceSAR:num(d.OldPriceSAR), UpdatedAt:todayISO(0) });
+        return { offer:existing };
+      }
+      var offer = Object.assign({}, d, { OfferID:"OF" + (++DB.seq.offer), PriceSAR:num(d.PriceSAR),
+        OldPriceSAR:num(d.OldPriceSAR), Status:d.Status || "ACTIVE", AgentID:myId(),
+        CreatedAt:todayISO(0), UpdatedAt:todayISO(0) });
+      DB.offers.push(offer);
+      return { offer:offer };
+    }
+    case "getBookingRequests": {
+      var reqs = DB.bookingRequests.map(function(r){
+        var lead = DB.leads.filter(function(l){ return l.LeadID === r.LeadID; })[0];
+        return Object.assign({}, r, { AgentID:lead ? lead.AgentID : "", AgentName:lead ? lead.AgentName : "" });
+      });
+      if(!isAdmin()) reqs = reqs.filter(function(r){ return r.AgentID === myId(); });
+      return { requests:reqs };
+    }
+    case "updateBookingRequest": {
+      var rq = DB.bookingRequests.filter(function(r){ return r.RequestID === d.RequestID; })[0];
+      if(!rq) throw new Error("Booking request nahi mili");
+      if(d.Status) rq.Status = d.Status;
+      if(d.ConvertedInvoiceNumber != null) rq.ConvertedInvoiceNumber = d.ConvertedInvoiceNumber;
+      rq.UpdatedAt = todayISO(0);
+      if(d.AssignAgentID != null && rq.LeadID){
+        var ld = DB.leads.filter(function(l){ return l.LeadID === rq.LeadID; })[0];
+        var ag = DB.users.filter(function(u){ return u.UserID === d.AssignAgentID; })[0];
+        if(ld){ ld.AgentID = d.AssignAgentID; ld.AgentName = ag ? ag.FullName : ""; ld.UpdatedAt = todayISO(0); }
+      }
+      return { request:rq };
+    }
+    case "submitBookingRequest": {
+      if(d.website) return { received:true };
+      var lead = { LeadID:"LD" + (++DB.seq.lead), CustomerName:d.CustomerName, CustomerMobile:d.CustomerMobile,
+        ServiceType:d.ServiceType || "TICKET", RouteOrPackage:d.RouteOrPackage || "", BudgetSAR:0,
+        Source:"Website", FollowUpDate:todayISO(0), Status:"New", AgentID:"", AgentName:"",
+        Remarks:d.Message || "", ConvertedInvoiceNumber:"", CreatedAt:todayISO(0), UpdatedAt:todayISO(0) };
+      DB.leads.push(lead);
+      var req = { RequestID:"RQ" + (++DB.seq.request), CustomerName:d.CustomerName, CustomerMobile:d.CustomerMobile,
+        ServiceType:d.ServiceType || "TICKET", RouteOrPackage:d.RouteOrPackage || "", TravelDate:d.TravelDate || "",
+        Passengers:d.Passengers || 1, Message:d.Message || "", Status:"NEW", LeadID:lead.LeadID,
+        ConvertedInvoiceNumber:"", CreatedAt:todayISO(0), UpdatedAt:todayISO(0) };
+      DB.bookingRequests.push(req);
+      return { received:true, requestId:req.RequestID };
+    }
+    case "getLeads": {
+      var leads = isAdmin() ? DB.leads.slice() : DB.leads.filter(function(l){ return l.AgentID === myId(); });
+      if(d.status) leads = leads.filter(function(l){ return l.Status === d.status; });
+      return { leads:leads, todaysFollowUps:leads.filter(leadDueV3) };
+    }
+    case "saveLead": {
+      if(!String(d.CustomerName || "").trim() || !String(d.CustomerMobile || "").trim())
+        throw new Error("Customer name aur mobile lazmi hain");
+      var exLead = d.LeadID ? DB.leads.filter(function(l){ return l.LeadID === d.LeadID; })[0] : null;
+      if(exLead && !isAdmin() && exLead.AgentID !== myId()) throw new Error("Sirf apni lead edit kar sakte hain");
+      var agentId = isAdmin() ? (d.AgentID != null ? d.AgentID : (exLead ? exLead.AgentID : "")) : myId();
+      var agent = DB.users.filter(function(u){ return u.UserID === agentId; })[0];
+      var fields = { CustomerName:d.CustomerName, CustomerMobile:d.CustomerMobile, ServiceType:d.ServiceType || "TICKET",
+        RouteOrPackage:d.RouteOrPackage || "", BudgetSAR:num(d.BudgetSAR), Source:d.Source || "Walk-in",
+        FollowUpDate:d.FollowUpDate || todayISO(0), Status:d.Status || "New", AgentID:agentId,
+        AgentName:agent ? agent.FullName : "", Remarks:d.Remarks || "",
+        ConvertedInvoiceNumber:d.ConvertedInvoiceNumber || "", UpdatedAt:todayISO(0) };
+      if(exLead){ Object.assign(exLead, fields); return { lead:exLead }; }
+      var newLead = Object.assign({ LeadID:"LD" + (++DB.seq.lead), CreatedAt:todayISO(0) }, fields);
+      DB.leads.push(newLead);
+      return { lead:newLead };
+    }
+    case "convertLead": {
+      var cvLead = DB.leads.filter(function(l){ return l.LeadID === d.LeadID; })[0];
+      if(!cvLead) throw new Error("Lead nahi mili");
+      if(!isAdmin() && cvLead.AgentID !== myId()) throw new Error("Sirf apni lead convert kar sakte hain");
+      var payload = Object.assign({}, d, { PassengerName:cvLead.CustomerName, PassengerMobile:cvLead.CustomerMobile });
+      delete payload.LeadID;
+      if(!isAdmin() && num(payload.DiscountAmount) > 0){
+        var ap = { ApprovalID:"AP" + (++DB.seq.approval), Type:"DISCOUNT_BOOKING", InvoiceNumber:"", BookingID:"",
+          AgentID:myId(), AgentName:session.user.FullName, PayloadJSON:JSON.stringify(payload),
+          Amount:num(payload.DiscountAmount), Status:"PENDING", RequestedAt:todayISO(0),
+          DecidedBy:"", DecidedAt:"", DecisionRemarks:"" };
+        DB.approvals.push(ap);
+        return { approvalRequired:true, approval:ap };
+      }
+      var made = demoCreateBookingInternal(payload, session.user);
+      cvLead.Status = "Booked"; cvLead.ConvertedInvoiceNumber = made.invoiceNumber; cvLead.UpdatedAt = todayISO(0);
+      return made;
+    }
+    case "matchSupplierStatement": {
+      var rows = Array.isArray(d.rows) ? d.rows : [];
+      var pool = demoVisibleBookings().map(demoRecalc);
+      if(d.supplierId) pool = pool.filter(function(b){ return b.SupplierID === d.supplierId; });
+      var matched = [], mismatched = [], notInSystem = [], used = {};
+      rows.forEach(function(row){
+        var bk = pool.filter(function(b){
+          return (row.pnr && normPNR(b.PNR) === normPNR(row.pnr)) ||
+            (row.ticket && normTicket(b.TicketNumber) === normTicket(row.ticket)) ||
+            (row.invoice && String(b.InvoiceNumber).toLowerCase() === String(row.invoice).trim().toLowerCase());
+        })[0];
+        if(!bk){ notInSystem.push(row); return; }
+        used[bk.InvoiceNumber] = true;
+        var diff = round2V3(num(row.amount) - num(bk.NetAmount));
+        if(Math.abs(diff) <= 0.01)
+          matched.push({ row:row, booking:bk, statementAmount:num(row.amount), systemAmount:num(bk.NetAmount), difference:diff });
+        else
+          mismatched.push({ row:row, booking:bk, statementAmount:num(row.amount), systemAmount:num(bk.NetAmount), difference:diff });
+      });
+      var notInStatement = pool.filter(function(b){ return !used[b.InvoiceNumber]; });
+      return { matched:matched, mismatched:mismatched, notInSystem:notInSystem, notInStatement:notInStatement,
+        totals:{
+          statementTotal:round2V3(rows.reduce(function(s,r){ return s + num(r.amount); }, 0)),
+          matchedTotal:round2V3(matched.reduce(function(s,m){ return s + num(m.statementAmount); }, 0)),
+          matchedCount:matched.length, mismatchCount:mismatched.length,
+          notInSystemCount:notInSystem.length, notInStatementCount:notInStatement.length
+        } };
+    }
+    case "convertCurrency": {
+      var rate = num(d.rate) || num(DB.settings.PKR_PER_SAR) || 74;
+      if(rate <= 0) throw new Error("Rate 0 se zyada hona chahiye");
+      var pkr = num(d.amountPKR);
+      return { amountPKR:pkr, rate:rate, amountSAR:round2V3(pkr / rate) };
+    }
+    case "sendDailySummaryNow": {
+      if(!isAdmin()) throw new Error("Admin only");
+      var summary = demoDailySummaryV3();
+      DB.settings.DAILY_SUMMARY_LAST_SENT = todayISO(0);
+      return { sent:false, date:todayISO(0), summary:summary,
+        reason:"Demo mode hai, email nahi bheja gaya - ye summary preview hai. Live mode mein ADMIN_EMAIL par jayegi." };
+    }
+    case "markAttendance": {
+      var agentId2 = isAdmin() ? (d.AgentID || myId()) : myId();
+      var agent2 = DB.users.filter(function(u){ return u.UserID === agentId2; })[0];
+      if(!agent2) throw new Error("Agent nahi mila");
+      if(["PRESENT","ABSENT","LEAVE","HALF_DAY"].indexOf(String(d.Status).toUpperCase()) < 0)
+        throw new Error("Status PRESENT, ABSENT, LEAVE ya HALF_DAY hona chahiye");
+      var exAtt = DB.attendance.filter(function(r){ return r.Date === d.Date && r.AgentID === agentId2; })[0];
+      if(exAtt){
+        exAtt.Status = String(d.Status).toUpperCase(); exAtt.Remarks = d.Remarks || exAtt.Remarks;
+        exAtt.MarkedBy = session.user.FullName; exAtt.UpdatedAt = todayISO(0);
+        return { attendance:exAtt };
+      }
+      var att = { AttendanceID:"AT" + (++DB.seq.attendance), Date:d.Date, AgentID:agentId2,
+        AgentName:agent2.FullName, Status:String(d.Status).toUpperCase(), CheckInTime:"",
+        Remarks:d.Remarks || "", MarkedBy:session.user.FullName, CreatedAt:todayISO(0), UpdatedAt:todayISO(0) };
+      DB.attendance.push(att);
+      return { attendance:att };
+    }
+    case "getAttendance": {
+      var month2 = d.month || todayISO(0).slice(0,7);
+      var attRows = DB.attendance.filter(function(r){
+        return String(r.Date).slice(0,7) === month2 &&
+          (isAdmin() ? (!d.AgentID || r.AgentID === d.AgentID) : r.AgentID === myId());
+      });
+      var summary = {};
+      attRows.forEach(function(r){
+        if(!summary[r.AgentID]) summary[r.AgentID] = { AgentID:r.AgentID, AgentName:r.AgentName, PRESENT:0, ABSENT:0, LEAVE:0, HALF_DAY:0 };
+        summary[r.AgentID][String(r.Status).toUpperCase()]++;
+      });
+      return { attendance:attRows, rows:attRows, summary:Object.keys(summary).map(function(k){ return summary[k]; }) };
+    }
+    case "getSalary": {
+      var month3 = d.month || d.Month || todayISO(0).slice(0,7);
+      return { month:month3, rows:demoSalaryRowsV3(month3) };
+    }
+    case "saveSalary": {
+      var month4 = d.month || d.Month || todayISO(0).slice(0,7);
+      var agentId3 = isAdmin() ? (d.AgentID || myId()) : myId();
+      var computed = demoSalaryRowsV3(month4).filter(function(r){ return r.AgentID === agentId3; })[0];
+      if(!computed) throw new Error("Agent nahi mila");
+      var saved = DB.salaries.filter(function(s){ return s.Month === month4 && s.AgentID === agentId3; })[0];
+      if(!saved){
+        saved = { SalaryID:"SAL" + (++DB.seq.salary), Month:month4, AgentID:agentId3,
+          AgentName:computed.AgentName, CreatedAt:todayISO(0) };
+        DB.salaries.push(saved);
+      }
+      Object.assign(saved, {
+        BasicSalary:computed.BasicSalary, PresentDays:computed.PresentDays, AbsentDays:computed.AbsentDays,
+        LeaveDays:computed.LeaveDays, WorkingDays:computed.DaysInMonth,
+        Deductions:num(d.Deductions), Advance:num(d.Advance),
+        NetSalary:round2V3(computed.EarnedSalary - num(d.Deductions) - num(d.Advance)),
+        PaidAmount:num(d.PaidAmount), PaymentMethod:d.PaymentMethod || "CASH",
+        PaidDate:d.PaidDate || "", Status:d.Status || "PENDING", Remarks:d.Remarks || "",
+        UpdatedAt:todayISO(0)
+      });
+      var expenseRecorded = false;
+      if(d.recordExpense && num(d.PaidAmount) > 0){
+        var marker = "[SALARY:" + saved.SalaryID + "]";
+        var already = DB.expenses.some(function(e){
+          return String(e.Description || "").indexOf(marker) >= 0 || String(e.Remarks || "").indexOf(marker) >= 0;
+        });
+        if(!already){
+          DB.expenses.push({ ExpenseID:"EX" + (++DB.seq.expense), Date:d.PaidDate || todayISO(0),
+            Category:"Staff Salary", Description:"Salary " + month4 + " - " + computed.AgentName + " " + marker,
+            Amount:num(d.PaidAmount), PaymentMethod:d.PaymentMethod || "CASH", BankName:"",
+            AddedBy:session.user.FullName, AgentID:myId(), Remarks:marker, CreatedAt:todayISO(0) });
+          expenseRecorded = true;
+        }
+      }
+      return { salary:saved, expenseRecorded:expenseRecorded };
+    }
+    case "getTemplates": return { templates:DB.templates.slice() };
+    case "saveTemplate": {
+      if(!isAdmin()) throw new Error("Admin only");
+      if(!String(d.Title || "").trim() || !String(d.Body || "").trim())
+        throw new Error("Template title aur body lazmi hain");
+      var exTpl = d.TemplateID ? DB.templates.filter(function(t){ return t.TemplateID === d.TemplateID; })[0] : null;
+      if(exTpl){
+        Object.assign(exTpl, { Title:d.Title, Category:d.Category || "", Language:d.Language || "Roman Urdu",
+          Body:d.Body, Status:d.Status || "ACTIVE", UpdatedAt:todayISO(0) });
+        return { template:exTpl };
+      }
+      var tpl = { TemplateID:"TP" + (++DB.seq.template), Title:d.Title, Category:d.Category || "",
+        Language:d.Language || "Roman Urdu", Body:d.Body, Status:d.Status || "ACTIVE",
+        CreatedAt:todayISO(0), UpdatedAt:todayISO(0) };
+      DB.templates.push(tpl);
+      return { template:tpl };
     }
     default: return undefined;
   }
